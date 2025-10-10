@@ -1,0 +1,65 @@
+<?php
+
+include_once( __DIR__ ."/common/include.php");
+// Check for required arguments
+if ($argc < 6) {
+    // print_r($argv);
+    echo "Usage: php admincli <username> <password> <role> <name> <gender>\n";
+    exit(1);
+}
+
+$username = $argv[1];
+$password = $argv[2];
+$role     = $argv[3];
+$name     = $argv[4];
+$gender   = $argv[5];
+
+$key = md5("$username:$password");
+$roleHash = md5($role);
+
+// Path-safe file location
+$filename = __DIR__ . '/assets/data/credentials.inc';
+
+// Create directory if it doesn't exist
+$dir = dirname($filename);
+if (!is_dir($dir)) {
+    mkdir($dir, 0755, true);
+}
+
+// Ensure file exists with encrypted empty data
+if (!file_exists($filename)) {
+    $emptyEncrypted = openssl_encrypt(json_encode([]), 'AES-256-CBC', ENCRYPTION_KEY, OPENSSL_RAW_DATA, ENCRYPTION_IV);
+    file_put_contents($filename, base64_encode($emptyEncrypted));
+}
+
+// Load and decrypt existing data
+$data = [];
+$encryptedBase64 = file_get_contents($filename);
+$encrypted = base64_decode($encryptedBase64);
+
+$decryptedJson = openssl_decrypt($encrypted, 'AES-256-CBC', ENCRYPTION_KEY, OPENSSL_RAW_DATA, ENCRYPTION_IV);
+
+if ($decryptedJson === false) {
+    echo "Error: Unable to decrypt credentials file. Check encryption key and IV.\n";
+    exit(1);
+}
+
+$data = json_decode($decryptedJson, true);
+if (!is_array($data)) {
+    echo "Error: Decrypted data is not a valid array.\n";
+    exit(1);
+}
+
+// Insert or update
+$data[$key] = [
+    'role'   => $roleHash,
+    'name'   => $name,
+    'gender' => $gender
+];
+
+// Encrypt and save updated data
+$jsonData = json_encode($data, JSON_PRETTY_PRINT);
+$encrypted = openssl_encrypt($jsonData, 'AES-256-CBC', ENCRYPTION_KEY, OPENSSL_RAW_DATA, ENCRYPTION_IV);
+file_put_contents($filename, base64_encode($encrypted));
+
+echo "✅ User added/updated successfully.\n";

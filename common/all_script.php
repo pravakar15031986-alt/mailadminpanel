@@ -1,0 +1,163 @@
+<?php
+
+require_once(__DIR__ . "/include/db.php");
+// require_once __DIR__ . '/./common_function.php';
+
+$con = new Database();
+// $common = new CommonFunction();
+$executionStartTime = microtime(true);
+
+$actions = $_REQUEST['action'] ?? null;
+
+// Create migration_log table if not exists
+$migration_log_sql = "CREATE TABLE IF NOT EXISTS migration_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    migration_name VARCHAR(255) UNIQUE,
+    migrated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+$con->get_query($migration_log_sql);
+
+$migration_count = 0;
+
+function alreadyMigrated($con, $migration_name)
+{
+    // Securely query the database using a prepared statement.
+    return $con->select_first(
+        'migration_log',          // table
+        'migration_name',         // rows to select
+        'migration_name = ?',     // where clause with placeholder
+        [$migration_name],        // params
+        's'                       // types
+    );
+}
+
+function markMigrated($con, $migration_name)
+{
+    global $migration_count;
+
+    $data = ['migration_name' => $migration_name];
+    
+    // The insert call is correct, assuming the method itself is secure.
+    $success = $con->insert('migration_log', $data);
+
+    // Correctly check for a boolean 'true' instead of the string 'fail'.
+    if ($success) {
+        $migration_count++;
+        return true;
+    }
+
+    return false;
+}
+/* ---------------- CREATE users TABLE ---------------- */
+if (!alreadyMigrated($con, 'users')) {
+    $table_name = 'users';
+    $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
+        id INT AUTO_INCREMENT PRIMARY KEY,   /** add uid coulmn becuse its is directly added in db uisng alter */
+        first_name VARCHAR(100) NULL,
+        last_name VARCHAR(100) NULL,
+        common_name VARCHAR(200) NOT NULL,
+        designation VARCHAR(150) NULL,
+        department VARCHAR(150) NULL,
+        mobile VARCHAR(20) NULL,
+        assigned_quota BIGINT UNSIGNED DEFAULT 0 COMMENT 'Quota in KB',
+        remaining_quota BIGINT UNSIGNED DEFAULT 0 COMMENT 'Quota in KB',
+        status ENUM('active','locked') DEFAULT 'active',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo "Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo " Table '{$table_name}' creation failed.<br>";
+    }
+}
+
+/* ---------------- CREATE uid_aliases TABLE ---------------- */
+if (!alreadyMigrated($con, 'uid_aliases')) {
+    $table_name = 'uid_aliases';
+
+    $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        uid VARCHAR(255) NOT NULL ,
+        is_primary BOOLEAN NOT NULL DEFAULT FALSE,
+        aliases TEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo " Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo "Table '{$table_name}' creation failed.<br>";
+    }
+}
+
+/* ---------------- CREATE groups TABLE ---------------- */
+if (!alreadyMigrated($con, 'groups')) {
+    $table_name = 'groups';
+    // FIX: Added backticks around the table name to handle the reserved keyword.
+    $sql = "CREATE TABLE IF NOT EXISTS `{$table_name}` (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        group_name VARCHAR(255) NOT NULL UNIQUE,
+        group_email VARCHAR(255) NOT NULL UNIQUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo "Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo " Table '{$table_name}' creation failed.<br>";
+    }
+}
+/* ---------------- CREATE group_members TABLE ---------------- */
+if (!alreadyMigrated($con, 'group_members')) {
+    $table_name = 'group_members';
+    $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
+        user_id INT NOT NULL,
+        group_id INT NOT NULL,
+        added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (user_id, group_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        -- FIX: Added backticks around the referenced table name 'groups'.
+        FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo " Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo " Table '{$table_name}' creation failed.<br>";
+    }
+}
+
+
+/* ---------------- CREATE user_photo TABLE ---------------- */
+if (!alreadyMigrated($con, 'user_photo')) {
+    $table_name = 'user_photo';
+    $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        photo LONGBLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo "Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo "Table '{$table_name}' creation failed.<br>";
+    }
+}
+
+
+echo "<br>...Migrations complete. Total migrations run in this session: {$migration_count}<br>";
+?>

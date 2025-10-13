@@ -1,0 +1,8 @@
+{
+    "name": "ubuntu/admin-pravas",
+    "require": {
+        "fakerphp/faker": "^1.23"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

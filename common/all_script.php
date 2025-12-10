@@ -50,9 +50,12 @@ function markMigrated($con, $migration_name)
 }
 /* ---------------- CREATE users TABLE ---------------- */
 if (!alreadyMigrated($con, 'users')) {
+
     $table_name = 'users';
+
     $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
-        id INT AUTO_INCREMENT PRIMARY KEY,   /** add uid coulmn becuse its is directly added in db uisng alter */
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        uid VARCHAR(150) NULL ,
         first_name VARCHAR(100) NULL,
         last_name VARCHAR(100) NULL,
         common_name VARCHAR(200) NOT NULL,
@@ -70,9 +73,10 @@ if (!alreadyMigrated($con, 'users')) {
         markMigrated($con, $table_name);
         echo "Table '{$table_name}' created successfully.<br>";
     } else {
-        echo " Table '{$table_name}' creation failed.<br>";
+        echo "Table '{$table_name}' creation failed.<br>";
     }
 }
+
 
 /* ---------------- CREATE uid_aliases TABLE ---------------- */
 if (!alreadyMigrated($con, 'uid_aliases')) {

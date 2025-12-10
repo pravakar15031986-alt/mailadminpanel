@@ -741,7 +741,7 @@ function addAlias($uid, $alias)
     if (@ldap_mod_add($ds, $dn, $newEntry)) {
     ldap_close($ds);
 
-    // ✅ Get user_id from users table
+    // * Get user_id from users table
     $userFound = $con->select_first(
         'users',
         'id',
@@ -756,7 +756,7 @@ function addAlias($uid, $alias)
 
     $userId = $con->result['id'];
 
-    // ✅ Check if uid already exists in uid_aliases
+    // * Check if uid already exists in uid_aliases
     $aliasFound = $con->select_first(
         'uid_aliases',
         'aliases',
@@ -1159,7 +1159,7 @@ function deleteUser($uid)
 
     if ($response['ldap_deleted'] && $response['imap_deleted']) {
     try {
-        // ✅ Look up in users table instead of uid_aliases
+        // * Look up in users table instead of uid_aliases
         $userFound = $con->select_first(
             'users',
             'id',
@@ -1272,7 +1272,7 @@ function previewCSV($file)
             $cellContent = htmlspecialchars($col);
             $error = '';
 
-            // ✅ UID Validation
+            // * UID Validation
             if ($j === $uidIndex) {
                 $uid = $col;
 
@@ -1287,7 +1287,7 @@ function previewCSV($file)
                 }
             }
 
-            // ✅ Password Validation
+            // * Password Validation
             if ($j === $passIndex) {
                 $password = $col;
                 if (strlen($password) < 8) {

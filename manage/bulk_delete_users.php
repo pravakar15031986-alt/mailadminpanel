@@ -7,7 +7,7 @@ ldap_set_option($ds, LDAP_OPT_PROTOCOL_VERSION, 3);
 ldap_set_option($ds, LDAP_OPT_REFERRALS, 0);
 
 if (!$ds || !ldap_bind($ds, $ldapadmin_username, $ldapadmin_password)) {
-    die("❌ Failed to connect or bind to LDAP.\n");
+    die("* Failed to connect or bind to LDAP.\n");
 }
 
 // Filter to select all inetOrgPerson (normal users)
@@ -25,7 +25,7 @@ echo "Type 'YES' to confirm deleting ALL users under $user_dn: ";
 $confirm = trim(fgets(STDIN));
 
 if (strtoupper($confirm) !== 'YES') {
-    echo "❌ Cancelled. No users deleted.\n";
+    echo "* Cancelled. No users deleted.\n";
     ldap_close($ds);
     exit;
 }
@@ -44,10 +44,10 @@ for ($i = 0; $i < $entries["count"]; $i++) {
     }
 
     if (@ldap_delete($ds, $dn)) {
-        echo "✅ Deleted: $uid\n";
+        echo "* Deleted: $uid\n";
         $deleted++;
     } else {
-        echo "❌ Failed: $uid — " . ldap_error($ds) . "\n";
+        echo "* Failed: $uid — " . ldap_error($ds) . "\n";
         $failed++;
     }
 }
@@ -55,6 +55,6 @@ for ($i = 0; $i < $entries["count"]; $i++) {
 ldap_close($ds);
 
 echo "\n============================================\n";
-echo "✅ Deleted: $deleted\n";
-echo "❌ Failed: $failed\n";
+echo "* Deleted: $deleted\n";
+echo "* Failed: $failed\n";
 echo "============================================\n";

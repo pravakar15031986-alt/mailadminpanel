@@ -5,7 +5,7 @@ class Database
 {
     private string $db_host = "localhost";
     private string $db_user = "dbuser";
-    private string $db_pass = "cntx@123";
+    private string $db_pass = "Ben10@123";
     private string $db_name = "mail_srv_db";
     private int $db_port = 3306;
 

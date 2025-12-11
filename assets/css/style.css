@@ -1504,3 +1504,52 @@ input[type="checkbox"].toggle+label .on {
       color: #dc2626;
       background: #fee2e2;
     }
+
+    .posrelative{
+        position: relative;
+    }
+    .pannelIndicator {
+        color: red;
+        position: absolute;
+        left: 45%;
+        font-size: 2rem;
+        font-weight: bold;
+        animation: rgbGlow 1s infinite linear;
+    }
+
+    
+    .custytfnts{
+        
+    }
+    .custytfnts .custpb-2{
+        margin-bottom: 0.7rem;
+        
+    }
+
+    .custytfnts .custpb-2 .col-5 span, .custytfnts .custpb-2 .col-1 span{
+        font-weight: 600;
+        font-size: 0.8rem;
+    }    
+
+    .custytfnts .custpb-2 .col-6 span{
+        font-size: 0.8rem;
+    }
+
+    @media screen and (max-width: 650px) {
+        .pannelIndicator {
+            left: 50%;
+            font-size: 1rem;
+        }
+    }
+
+    @keyframes rgbGlow {
+        0% {
+            color: red;
+        }
+       50% {
+           color: rgb(0, 0, 0);
+        }
+        100% {
+            color: red;
+        }
+    }

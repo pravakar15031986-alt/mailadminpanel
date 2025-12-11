@@ -1,6 +1,8 @@
 <?php
 
-require_once(__DIR__ . "/include/db.php");
+require_once __DIR__ . "/include.php";
+require_once __DIR__ . "/include/db.php";
+
 // require_once __DIR__ . '/./common_function.php';
 
 $con = new Database();
@@ -50,9 +52,12 @@ function markMigrated($con, $migration_name)
 }
 /* ---------------- CREATE users TABLE ---------------- */
 if (!alreadyMigrated($con, 'users')) {
+
     $table_name = 'users';
+
     $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
-        id INT AUTO_INCREMENT PRIMARY KEY,   /** add uid coulmn becuse its is directly added in db uisng alter */
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        uid VARCHAR(150) NULL ,
         first_name VARCHAR(100) NULL,
         last_name VARCHAR(100) NULL,
         common_name VARCHAR(200) NOT NULL,
@@ -70,9 +75,10 @@ if (!alreadyMigrated($con, 'users')) {
         markMigrated($con, $table_name);
         echo "Table '{$table_name}' created successfully.<br>";
     } else {
-        echo " Table '{$table_name}' creation failed.<br>";
+        echo "Table '{$table_name}' creation failed.<br>";
     }
 }
+
 
 /* ---------------- CREATE uid_aliases TABLE ---------------- */
 if (!alreadyMigrated($con, 'uid_aliases')) {
@@ -158,6 +164,30 @@ if (!alreadyMigrated($con, 'user_photo')) {
     }
 }
 
+
+/*----------------------create manage department --------------------------------------*/
+
+if (!alreadyMigrated($con, 'department')) {
+    $table_name = 'department';
+
+    $sql = "CREATE TABLE IF NOT EXISTS department(
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        department_name VARCHAR(200) NOT NULL,
+        department_shortname VARCHAR(100) NOT NULL,
+        nodalifficer_id VARCHAR(200),
+        nodalofficer_emailid VARCHAR(150),
+        nodalofficer_name VARCHAR(150),
+        nodalofficer_contact VARCHAR(20),
+        is_ocac TINYINT(4) DEFAULT 0 
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;";
+
+    if ($con->get_query($sql)) {
+        markMigrated($con, $table_name);
+        echo "Table '{$table_name}' created successfully.<br>";
+    } else {
+        echo "Table '{$table_name}' creation failed.<br>";
+    }
+}
 
 echo "<br>...Migrations complete. Total migrations run in this session: {$migration_count}<br>";
 ?>

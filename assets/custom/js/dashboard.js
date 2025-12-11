@@ -266,6 +266,35 @@ function renderTarget(target,uid=null) {
                 }, 0);
             };
             break;
+
+        case "#managedepartment":
+            input.method = "GET";
+            input.url = "./pages/managedepartment.php";
+            titleForBreadCrumb = "Manage Department";
+            anotherCallback = function () {
+                setTimeout(() => {
+                    loadScriptOnce("./assets/custom/js/managedepartment.js", () => {
+                        if (typeof setupUsersPage === "function") {
+                            setupUsersPage();
+                        }
+                    });
+                }, 0);
+            };
+            break;
+        case "#requestlist":
+            input.method = "GET";
+            input.url = "./pages/requestlist.php";
+            titleForBreadCrumb = "Request List";
+            anotherCallback = function () {
+                setTimeout(() => {
+                    loadScriptOnce("./assets/custom/js/requestlist.js", () => {
+                        if (typeof setupUsersPage === "function") {
+                            setupUsersPage();
+                        }
+                    });
+                }, 0);
+            };
+            break;
         default:
             input.method = "GET";
             input.url = "./pages/404.php";

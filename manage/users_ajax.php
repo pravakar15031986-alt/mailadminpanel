@@ -39,7 +39,11 @@ if ($searchValue !== '') {
         )
     ";
 }
-
+   // Convert KB → human readable
+ function formatSizeKB($kb) {
+        if ($kb <= 0) return "0 MB";
+        return round($kb / 1024, 2) . " MB";
+    }
 // --- Get Filtered Record Count ---
 $filteredQuery = "
     SELECT COUNT(DISTINCT u.id) AS total
@@ -59,6 +63,7 @@ $dataQuery = "
         u.mobile, 
         u.status, 
         u.assigned_quota,
+        u.remaining_quota,
         ua.aliases,
         ua.is_primary
     {$baseQuery}
@@ -107,11 +112,15 @@ foreach ($usersFromDb as $user) {
     $o = htmlspecialchars($user['department'] ?: 'Not Available');
     $mobile = htmlspecialchars($user['mobile']);
     $locked = ($user['status'] === 'locked');
-   $quotaValue = getMailboxQuota($user['uid']);
-    if (!$quotaValue || $quotaValue === "0 / 0") {
-        // fallback to assigned quota
-        $quotaValue = round($user['assigned_quota'] / 1024, 2) . " MB";
-    }
+   // Calculate quota using database values only
+    $assignedKB  = (int)$user['assigned_quota'];     // already KB
+    $remainingKB = (int)$user['remaining_quota'];    // already KB
+    $usedKB      = max(0, $assignedKB - $remainingKB);
+
+ 
+
+    $quotaValue = formatSizeKB($usedKB) . " / " . formatSizeKB($assignedKB);
+
 
     // $quotaValue = round($user['assigned_quota'] / (1024 * 1024), 2) . " GB";
     // $quotaValue = round($user['assigned_quota'] / 1024, 2) . " MB";

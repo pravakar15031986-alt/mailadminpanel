@@ -1,9 +1,5 @@
 <?php
 session_start();
-if (!isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
 if ($_SESSION['status'] != true) {
     header('location: ./index.php');
     exit;
@@ -101,6 +97,16 @@ $siteName = $host;
                      <i class="align-middle" data-feather="user"></i> <span class="align-middle">Logs</span>
                   </a>
                </li>
+					<li class="sidebar-item"  data-target="#requestlist">
+						<a class="sidebar-link" href="javascript:void(0);">
+							<i class="align-middle" data-feather="users"></i> <span class="align-middle">Request List</span>
+						</a>
+					</li>
+					<li class="sidebar-item"  data-target="#managedepartment">
+						<a class="sidebar-link" href="javascript:void(0);">
+							<i class="align-middle" data-feather="users"></i> <span class="align-middle">Manage Department</span>
+						</a>
+					</li>
                 <?php if (check_action_access()) { ?>
                   <li class="sidebar-item" data-target="#settings">
                      <a class="sidebar-link" href="javascript:void(0);">
@@ -114,14 +120,15 @@ $siteName = $host;
       </nav>
 
       <div class="main">
-         <nav class="navbar navbar-expand navbar-light navbar-bg">
+         <nav class="navbar navbar-expand navbar-light navbar-bg posrelative">
             <a class="sidebar-toggle js-sidebar-toggle">
                <i class="hamburger align-self-center"></i>
             </a>
             <div class="breadcrumbs" id="breadcrumbContainer"><?php echo $currentPage; ?></div>
+            <div class="pannelIndicator"><?=getEnvValue('ENV_TYPE');?></div>
+            
             <div class="navbar-collapse collapse">
                <ul class="navbar-nav navbar-align">
-
                   <li class="nav-item">
                      <a class="nav-link d-none d-sm-inline-block" href="#">
                        <i class="align-middle" data-feather="user"></i> <span class="text-dark"><?=$admin_username;?></span>

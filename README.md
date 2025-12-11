@@ -14,13 +14,7 @@
 
 3. update the env file according to your enviroment 
 
-4. update the file common/include/db.php according to your requirement 
-     
-    #private string $db_host = "localhost";
-    #private string $db_user = "dbuser";
-    #private string $db_pass = "Ben10@123";
-    #private string $db_name = "mail_srv_db";
-    #private int $db_port = 3306;
+4. See the sample env file (common/env.sample) and accordingly congif the .env file
 
 
 5. then create the database and create the table using this url (base_url/mail-admin-panel/common/all_script.php) or in cli (#php common/all_script.php)

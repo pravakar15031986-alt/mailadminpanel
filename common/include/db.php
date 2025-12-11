@@ -1,13 +1,16 @@
 <?php
 error_reporting(E_ALL);
-
+if (!function_exists('getEnvValue')) {
+    require_once __DIR__ . '/../include.php';
+}
 class Database
 {
-    private string $db_host = "localhost";
-    private string $db_user = "dbuser";
-    private string $db_pass = "Ben10@123";
-    private string $db_name = "mail_srv_db";
-    private int $db_port = 3306;
+    private string $db_host;
+    private string $db_user;
+    private string $db_pass;
+    private string $db_name;
+    private int $db_port;
+
 
     public mysqli $con;
     public array $result = [];
@@ -16,8 +19,17 @@ class Database
 
     public function __construct()
     {
-        $this->con = $this->connectDB();
+    // Load DB config from .env
+    $this->db_host = getEnvValue("DB_HOST") ?? "localhost";
+    $this->db_user = getEnvValue("DB_USER") ?? "root";
+    $this->db_pass = getEnvValue("DB_PASS") ?? "";
+    $this->db_name = getEnvValue("DB_NAME") ?? "";
+    $this->db_port = intval(getEnvValue("DB_PORT") ?? 3306);
+
+    // Connect
+    $this->con = $this->connectDB();
     }
+
 
     private function connectDB(): mysqli
     {

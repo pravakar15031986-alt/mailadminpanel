@@ -30,7 +30,7 @@ $allAdminUsersList = getUserList();
                 <div class="tab-pane fade show active" id="env" role="tabpanel" aria-labelledby="env-tab">
                     <form id="environmentForm" class="p-4" onsubmit="return submitEnvUpdateForm(this);">
                         <h5 class="mb-3" style="color: #0092b5;">LDAP Configuration</h5>
-                        <button type="button" id="toggleLdapBlur"  class="btn btn-secondary btn-sm toggle-blur-btn">Show</button>
+                        <button type="button" onclick="toggleBlur();"  class="btn btn-secondary btn-sm toggle-blur-btn">Show</button>
                         <div class="row blurred" id="ldapConfigFields">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
@@ -119,6 +119,68 @@ $allAdminUsersList = getUserList();
                                         placeholder="******">
                                 </div>
                             </div>
+                        </div>
+                        <h5 class="mt-4 mb-3" style="color: #0092b5;">ENVIRONMENT Configuration</h5>
+                        <div class="row blurred" id="envConfigFields">
+                             <div class="col-md-6">
+                                <div class="form-froup mb-3">
+                                    <label for="env_type" class="form-label">Environment Type</label>
+                                    <input class="form-control" id="env_type" type="text"  name="env_type" value="<?=getEnvValue('ENV_TYPE');?>"
+                                        placeholder="Production_OMAIL">
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <h5 class="mt-4 mb-3" style="color: #0092b5;">Database Configuration</h5>
+                        <div class="row blurred" id="dbConfigFilds">
+                             <div class="col-md-4">
+                                <div class="form-froup mb-3">
+                                    <label for="db_host" class="form-label">DB Host</label>
+                                    <input class="form-control" id="db_host" type="text"  name="db_host" value="<?=getEnvValue('DB_HOST');?>"
+                                        placeholder="DB Host">
+                                </div>
+                            </div>
+                             <div class="col-md-4">
+                                <div class="form-froup mb-3">
+                                    <label for="db_user" class="form-label">DB User</label>
+                                    <input class="form-control" id="db_user" type="text"  name="db_user" value="<?=getEnvValue('DB_USER');?>"
+                                        placeholder="DB User">
+                                </div>
+                            </div>
+                             <div class="col-md-4">
+                                <div class="form-froup mb-3">
+                                    <label for="db_pass" class="form-label">DB Password</label>
+                                    <input class="form-control" id="db_pass" type="text"  name="db_pass" value="<?=getEnvValue('DB_PASS');?>"
+                                        placeholder="DB Password">
+                                </div>
+                            </div>
+                             <div class="col-md-4">
+                                <div class="form-froup mb-3">
+                                    <label for="db_name" class="form-label">DB Name</label>
+                                    <input class="form-control" id="db_name" type="text"  name="db_name" value="<?=getEnvValue('DB_NAME');?>"
+                                        placeholder="DB Name">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-froup mb-3">
+                                    <label for="db_port" class="form-label">DB Port</label>
+                                    <input class="form-control" id="db_port" type="text"  name="db_port" value="<?=getEnvValue('DB_PORT');?>"
+                                        placeholder="DB Port">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3" style="color: #0092b5;">API Configuration</h5>
+                        <div class="row blurred" id="apiReqlistFields">
+                             <div class="col-md-6">
+                                <div class="form-froup mb-3">
+                                    <label for="api_reqlist" class="form-label">Request list API</label>
+                                    <input class="form-control" id="api_reqlist" type="text"  name="get_applications_url" value="<?=getEnvValue('GET_APPLICATIONS_URL');?>"
+                                        placeholder="Request list API">
+                                </div>
+                            </div>
+
                         </div>
 
                         <input type="hidden" name="action" value="UPDATE_ENV" />

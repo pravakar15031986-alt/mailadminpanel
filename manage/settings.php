@@ -50,11 +50,11 @@ function updateEnvironmentVariables(){
         'CYRUSADMIN_PASSWORD' => isset($_POST['cyrusadmin_password']) && !empty($_POST['cyrusadmin_password']) ? $_POST['cyrusadmin_password'] : '',
         'ENV_TYPE' => isset($_POST['env_type']) && !empty($_POST['env_type']) ? $_POST['env_type'] : '',
          // DATABASE CONFIG
-        'DB_HOST' => isset($_POST['db_host']) && !empty($_POST['db_host']) ? $_POST['db_host'] : '',
-        'DB_USER' => isset($_POST['db_user']) && !empty($_POST['db_user']) ? $_POST['db_user'] : '',
-        'DB_PASS' => isset($_POST['db_pass']) && !empty($_POST['db_pass']) ? $_POST['db_pass'] : '',
-        'DB_NAME' => isset($_POST['db_name']) && !empty($_POST['db_name']) ? $_POST['db_name'] : '',
-        'DB_PORT' => isset($_POST['db_port']) && !empty($_POST['db_port']) ? $_POST['db_port'] : '3306',
+        // 'DB_HOST' => isset($_POST['db_host']) && !empty($_POST['db_host']) ? $_POST['db_host'] : '',
+        // 'DB_USER' => isset($_POST['db_user']) && !empty($_POST['db_user']) ? $_POST['db_user'] : '',
+        // 'DB_PASS' => isset($_POST['db_pass']) && !empty($_POST['db_pass']) ? $_POST['db_pass'] : '',
+        // 'DB_NAME' => isset($_POST['db_name']) && !empty($_POST['db_name']) ? $_POST['db_name'] : '',
+        // 'DB_PORT' => isset($_POST['db_port']) && !empty($_POST['db_port']) ? $_POST['db_port'] : '3306',
 
         //  API CONFIG
         'GET_APPLICATIONS_URL' => isset($_POST['get_applications_url']) && !empty($_POST['get_applications_url']) ? $_POST['get_applications_url'] : '',

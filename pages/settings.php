@@ -132,7 +132,7 @@ $allAdminUsersList = getUserList();
 
                         </div>
 
-                        <h5 class="mt-4 mb-3" style="color: #0092b5;">Database Configuration</h5>
+                        <!-- <h5 class="mt-4 mb-3" style="color: #0092b5;">Database Configuration</h5>
                         <div class="row blurred" id="dbConfigFilds">
                              <div class="col-md-4">
                                 <div class="form-froup mb-3">
@@ -169,7 +169,7 @@ $allAdminUsersList = getUserList();
                                         placeholder="DB Port">
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
 
                         <h5 class="mt-4 mb-3" style="color: #0092b5;">API Configuration</h5>
                         <div class="row blurred" id="apiReqlistFields">

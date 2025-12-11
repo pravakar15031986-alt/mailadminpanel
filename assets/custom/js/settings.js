@@ -29,21 +29,21 @@ function toggleBlur(event){
     const imapFields = document.getElementById('imapConfigFields');
     const envFields = document.getElementById('envConfigFields');
     const apiRequest = document.getElementById('apiReqlistFields');
-    const dbConfig = document.getElementById('dbConfigFilds');
+    // const dbConfig = document.getElementById('dbConfigFilds');
     isBlurred = !isBlurred;
     if (isBlurred) {
         ldapFields.classList.add('blurred');
         imapFields.classList.add('blurred');
         envFields.classList.add('blurred');
         apiRequest.classList.add('blurred');
-        dbConfig.classList.add('blurred');
+        // dbConfig.classList.add('blurred');
         toggleBtn.textContent = 'Show';
     } else {
         ldapFields.classList.remove('blurred');
         imapFields.classList.remove('blurred');
         envFields.classList.remove('blurred');
         apiRequest.classList.remove('blurred');
-        dbConfig.classList.remove('blurred');
+        // dbConfig.classList.remove('blurred');
         toggleBtn.textContent = 'Hide';
     }
 };

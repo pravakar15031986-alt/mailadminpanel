@@ -39,7 +39,7 @@ function setupUsersPage() {
         scrollX: true,
         pageLength: 10,
         ajax: {
-            url: '/mail-admin-panel/manage/users_ajax.php',
+            url: '/admin-pravas/manage/users_ajax.php',
             type: 'POST'
         }
     });

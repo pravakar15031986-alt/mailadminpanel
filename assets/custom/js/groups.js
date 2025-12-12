@@ -28,6 +28,10 @@ function setupUsersPage() {
 
     uploadnewdesign();
 }
+// Prevent DataTables alert popups
+$.fn.dataTable.ext.errMode = function (settings, helpPage, message) {
+    console.error("DataTables Error:", message);
+};
 
 
 function openGroupCreateForm() {

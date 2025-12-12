@@ -1,7 +1,5 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
-
 include_once(__DIR__ . "/../pages/include.php");
 require_once(__DIR__ . "/../common/include/db.php");
 

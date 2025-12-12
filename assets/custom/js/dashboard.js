@@ -295,6 +295,18 @@ function renderTarget(target,uid=null) {
                 }, 0);
             };
             break;
+
+        case "#logs":
+        input.method = "GET";
+        input.url = "./pages/logs.php";
+        titleForBreadCrumb = "Logs";
+        anotherCallback = function () {
+            setTimeout(() => {
+                loadScriptOnce("./assets/custom/js/logs.js");
+            }, 0);
+        };
+        break;
+
         default:
             input.method = "GET";
             input.url = "./pages/404.php";

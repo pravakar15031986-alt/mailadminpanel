@@ -1,4 +1,5 @@
 <?php
+define("NO_SESSION_CHECK", true);
 header('Content-Type: application/json');
 header("Access-Control-Allow-Origin: *");
 

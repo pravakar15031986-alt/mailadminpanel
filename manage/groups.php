@@ -345,7 +345,12 @@ function addMemberToGroup($uid, $groupMail)
             ];
 
             // 4. Securely insert the new membership and check for success.
-            $insertSuccess = $con->insert('group_members', $membershipData);
+            $userId  = (int) $membershipData['user_id'];
+            $groupId = (int) $membershipData['group_id'];
+
+            $insertSuccess = $con->get_query(
+                "INSERT IGNORE INTO group_members (user_id, group_id) VALUES ($userId, $groupId)"
+            );
 
             if ($insertSuccess) {
                 return ['success' => true, 'message' => "User '{$uid}' successfully added to group '{$groupMail}'."];

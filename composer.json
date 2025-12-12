@@ -1,8 +1,19 @@
 {
-    "name": "ubuntu/admin-pravas",
-    "require": {
-        "fakerphp/faker": "^1.23"
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+    "name": "secuodsoft/admin-pravas",
+    "description": "Mail server Admin Panel",
+    "authors": [
+        {
+            "name": "saswat.roul",
+            "email": "saswat.roul@secuodsoft.com"
+        },
+        {
+            "name": "pravash.sahoo",
+            "email": "pravash.sahoo@secuodsoft.com"
+        },
+        {
+            "name": "priyabrata.nath",
+            "email": "priyabrata.nath@secuodsoft.com"
+        }
+    ],
+    "require": {}
 }

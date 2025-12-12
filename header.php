@@ -1,11 +1,21 @@
 <?php
 session_start();
+if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 if ($_SESSION['status'] != true) {
     header('location: ./index.php');
     exit;
 }
 include_once(__DIR__ . "/common/include.php");
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['method'], $_POST['csrf_token']) && $_POST['method'] === 'logout' && hash_equals((string) $_SESSION['csrf_token'], (string) $_POST['csrf_token'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['method'], $_POST['csrf_token'])
+    && $_POST['method'] === 'logout'
+    && isset($_SESSION['csrf_token'])
+    && hash_equals((string) $_SESSION['csrf_token'], (string) $_POST['csrf_token'])
+) {
+
     session_destroy();
     session_start();
     set_flash("success", "User, Logged out Successfully.");
@@ -52,7 +62,10 @@ $siteName = $host;
    <link rel="stylesheet" href="assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
    <!-- datatablebuttons -->
    <link rel="stylesheet" href="assets/plugins/datable-buttons/datatables-buttons/css/buttons.bootstrap4.min.css">
-   <script> const csrfToken = "<?php echo $_SESSION['csrf_token']; ?>"; </script>
+  <script>
+    const csrfToken = "<?php echo isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : ''; ?>";
+   </script>
+
     <?php if (!check_action_access()) { ?>
         <style>
             .adminonly{

@@ -10,6 +10,14 @@ define('ENCRYPTION_IV',  'My16ByteInitVect');                       // 16 bytes
 function set_flash($type, $message) {
     $_SESSION['flash'][$type] = $message;
 }
+// Allow API scripts to bypass session check
+if (!defined("NO_SESSION_CHECK")) {
+ 
+    if (!isset($_SESSION['status'])) {
+        header("Location: ../index.php");
+        exit();
+    }
+}
 
 // Flash Message Display
 function display_flash($wrap = false) {

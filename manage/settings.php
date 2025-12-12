@@ -80,14 +80,21 @@ function setEnvValues($path, $data) {
 
     // Merge with new data
     foreach ($data as $key => $value) {
+    if ($value !== '' && $value !== null) {
+        // update only provided, non-empty values
         $env[$key] = $value;
     }
+    // else: keep old value unchanged
+    }
+
 
     // Build content
     $output = "";
     foreach ($env as $key => $val) {
         $escapedVal = str_replace('"', '\"', $val);
-        $output .= "$key=\"$escapedVal\"\n";
+        // $output .= "$key=\"$escapedVal\"\n";
+        $output .= $key . '=' . $val . "\n";
+
     }
 
     // Save to file

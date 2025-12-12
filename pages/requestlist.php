@@ -43,15 +43,24 @@ $_SESSION["currentPage"] = "Request List";
                 // execute
                 $response = curl_exec($ch);
 
+                error_log($response);
                 // close
                 curl_close($ch);
 
                 // decode json
                 $data = json_decode($response, true);
+                // echo "<pre>";
+                // echo "RAW RESPONSE:\n";
+                // var_dump($response);
+                // echo "\nCURL ERROR:\n";
+                // var_dump(curl_error($ch));
+                // exit;
+
 
                 $applications = $data['applications'];
 
                 $i = 1;
+                if (!empty($applications) && is_array($applications)) {
                 foreach ($applications as $row) {
                 ?>
                 <tr>
@@ -85,8 +94,10 @@ $_SESSION["currentPage"] = "Request List";
                     </td>
 
                 </tr>
-                <?php } ?>
-
+                
+                <?php } }
+                ?>
+                
                 </tbody>
 
             </table>
@@ -243,12 +254,17 @@ $_SESSION["currentPage"] = "Request List";
 
                 <div class="col-12 pt-3">
                   <span class="text-secondary-light">Remark :</span>
-                  <textarea class="form-control" rows="4" placeholder="Enter remark here..."></textarea>
+                  <textarea id="admin_remark" class="form-control" rows="4" placeholder="Enter remark here..."></textarea>
+
                 </div>
 
                 <div class="col-12 pt-3">
                   <div class="d-flex align-items-center justify-content-center gap-2">
-                    <button type="button" class="appApproved btn btn-primary">Create Mail ID</button>
+                    <button class="btn btn-primary btn-sm appApproved" id="createMailBtn">
+                              Create Mail ID
+                          </button>
+
+
                     <!-- <button type="button" class="appReject btn btn-danger">Reject</button> -->
                   </div>
                 </div>

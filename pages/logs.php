@@ -14,7 +14,7 @@
     <div id="nginxLogContainer"
          style="background:#000; color:#0f0; 
                 font-family:monospace; 
-                height:600px; 
+                height:85vh; 
                 overflow:auto; 
                 padding:10px;
                 white-space: pre-wrap;">

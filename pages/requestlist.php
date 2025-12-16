@@ -1,4 +1,7 @@
 <?php 
+ini_set('max_execution_time', 300);
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 include_once(__DIR__ ."/include.php");
 $_SESSION["currentPage"] = "Request List";
 ?>

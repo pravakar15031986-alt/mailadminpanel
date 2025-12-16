@@ -1,13 +1,10 @@
 <?php
 header("Content-Type: application/json");
 
-// No session needed for API
 define("NO_SESSION_CHECK", true);
 
-// Load DB class
 require_once __DIR__ . "/../common/include/db.php";
 
-// Init DB
 $db = new Database();
 
 if (!$db) {
@@ -15,13 +12,11 @@ if (!$db) {
     exit;
 }
 
-// Validate POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["success" => false, "message" => "Invalid request method"]);
     exit;
 }
 
-// Mode handler
 $mode = isset($_GET['mode']) ? trim($_GET['mode']) : "";
 
 /*****************************************
@@ -29,9 +24,13 @@ $mode = isset($_GET['mode']) ? trim($_GET['mode']) : "";
  *****************************************/
 if ($mode === "reset_only") {
 
-    $q1 = $db->get_query("UPDATE department SET is_ocac = 0");
+    $db->begin_transaction();
 
-    if (!$q1) {
+    $q = $db->get_query("UPDATE department SET is_ocac = 0");
+    $affected = $db->affected_rows();
+
+    if ($q === false) {
+        $db->rollback();
         echo json_encode([
             "success" => false,
             "message" => "Failed to reset is_ocac"
@@ -39,56 +38,110 @@ if ($mode === "reset_only") {
         exit;
     }
 
+    $db->commit();
+
     echo json_encode([
         "success" => true,
-        "message" => "All is_ocac set to 0"
+        "message" => "All departments reset",
+        "rows_reset" => $affected
     ]);
     exit;
 }
 
 /*****************************************
- * MODE 2 — RESET ALL + SET SPECIFIC EMAIL
+ * MODE 2 — RESET ALL + SET OCAC (is_ocac = 1)
  *****************************************/
+if ($mode === "set_ocac") {
 
-$email = isset($_POST['email']) ? trim($_POST['email']) : "";
+    $email = isset($_POST['email']) ? trim($_POST['email']) : "";
 
-if ($email === "") {
-    echo json_encode(["success" => false, "message" => "Email is required"]);
-    exit;
-}
+    if ($email === "") {
+        echo json_encode(["success" => false, "message" => "Email is required"]);
+        exit;
+    }
 
-// Escape email for raw SQL
-$safeEmail = $db->escape_string($email);
+    $db->begin_transaction();
 
-// Step 1: Reset all
-$q1 = $db->get_query("UPDATE department SET is_ocac = 0");
+    // Reset all
+    if ($db->get_query("UPDATE department SET is_ocac = 0") === false) {
+        $db->rollback();
+        echo json_encode(["success" => false, "message" => "Reset all failed"]);
+        exit;
+    }
 
-if (!$q1) {
+    // Set OCAC for email
+    $stmt = $db->prepare(
+        "UPDATE department SET is_ocac = 1 WHERE nodalofficer_emailid = ?"
+    );
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+
+    if ($stmt->affected_rows === 0) {
+        $db->rollback();
+        echo json_encode([
+            "success" => false,
+            "message" => "No department found for given email",
+            "email" => $email
+        ]);
+        exit;
+    }
+
+    $db->commit();
+
     echo json_encode([
-        "success" => false,
-        "message" => "Reset all failed"
+        "success" => true,
+        "message" => "OCAC updated successfully",
+        "email_set_to_ocac" => $email
     ]);
     exit;
 }
 
-// Step 2: Update selected department
-$q2 = $db->get_query(
-    "UPDATE department SET is_ocac = 1 WHERE nodalofficer_emailid = '$safeEmail'"
-);
+/*****************************************
+ * MODE 3 — SET STATUS = 2 FOR SPECIFIC EMAIL (helpdesk)
+ *****************************************/
+if ($mode === "set_status_2") {
 
-if (!$q2) {
+    $email = isset($_POST['email']) ? trim($_POST['email']) : "";
+
+    if ($email === "") {
+        echo json_encode(["success" => false, "message" => "Email is required"]);
+        exit;
+    }
+
+    $db->begin_transaction();
+
+    $stmt = $db->prepare(
+        "UPDATE department SET is_ocac = 2 WHERE nodalofficer_emailid = ?"
+    );
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+
+    if ($stmt->affected_rows === 0) {
+        $db->rollback();
+        echo json_encode([
+            "success" => false,
+            "message" => "No department found for given email",
+            "email" => $email
+        ]);
+        exit;
+    }
+
+    $db->commit();
+
     echo json_encode([
-        "success" => false,
-        "message" => "Failed to set is_ocac for $email"
+        "success" => true,
+        "message" => "Status set to 2 successfully",
+        "email" => $email,
+        "status" => 2
     ]);
     exit;
 }
 
+/*****************************************
+ * INVALID MODE
+ *****************************************/
 echo json_encode([
-    "success" => true,
-    "message" => "Updated successfully",
-    "email_set_to_ocac" => $email
+    "success" => false,
+    "message" => "Invalid mode"
 ]);
 exit;
-
-?>

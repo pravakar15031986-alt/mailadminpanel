@@ -158,8 +158,10 @@ echo json_encode([
     "success" => true,
     "message" => "Mail created successfully",
     "mail_id" => $mail_id,
+    "status"  => 3,              
     "update"  => $updateDebug
 ]);
+
 
 exit;
 ?>

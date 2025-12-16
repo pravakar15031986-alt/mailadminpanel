@@ -102,16 +102,32 @@ $(document).on("click", ".appApproved", function () {
                 dataType: "json",
 
                 success: function (resp) {
-                    if (resp.success) {
-                        Swal.fire(
-                            'Created!',
-                            'Mail ID created successfully: ' + resp.mail_id,
-                            'success'
-                        );
-                    } else {
-                        Swal.fire('Error', resp.message, 'error');
-                    }
-                },
+                if (resp.success) {
+
+                    Swal.fire(
+                        'Created!',
+                        'Mail ID created successfully: ' + resp.mail_id,
+                        'success'
+                    ).then(() => {
+
+                        // status propagation
+                        if (resp.status === 3) {
+
+                            // Close sidebar
+                            closeNav5();
+
+                            // Reload DataTable to reflect COMPLETED status
+                            if ($.fn.DataTable.isDataTable('#allrequest')) {
+                                $('#allrequest').DataTable().ajax.reload(null, false);
+                            }
+                        }
+                    });
+
+                } else {
+                    Swal.fire('Error', resp.message || 'Operation failed', 'error');
+                }
+            }
+            ,
 
                 error: function () {
                     Swal.fire('Error', 'API error occurred.', 'error');

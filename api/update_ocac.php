@@ -7,69 +7,30 @@ require_once __DIR__ . "/../common/include/db.php";
 
 $db = new Database();
 
-if (!$db) {
-    echo json_encode(["success" => false, "message" => "Database not initialized"]);
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["success" => false, "message" => "Invalid request method"]);
     exit;
 }
 
-$mode = isset($_GET['mode']) ? trim($_GET['mode']) : "";
+$mode  = isset($_GET['mode']) ? trim($_GET['mode']) : "";
+$email = isset($_POST['email']) ? trim($_POST['email']) : "";
 
-/*****************************************
- * MODE 1 — RESET ALL (is_ocac = 0)
- *****************************************/
-if ($mode === "reset_only") {
-
-    $db->begin_transaction();
-
-    $q = $db->get_query("UPDATE department SET is_ocac = 0");
-    $affected = $db->affected_rows();
-
-    if ($q === false) {
-        $db->rollback();
-        echo json_encode([
-            "success" => false,
-            "message" => "Failed to reset is_ocac"
-        ]);
-        exit;
-    }
-
-    $db->commit();
-
-    echo json_encode([
-        "success" => true,
-        "message" => "All departments reset",
-        "rows_reset" => $affected
-    ]);
+if ($email === "") {
+    echo json_encode(["success" => false, "message" => "Email is required"]);
     exit;
 }
 
 /*****************************************
- * MODE 2 — RESET ALL + SET OCAC (is_ocac = 1)
+ * MODE 1 — SET OCAC (is_ocac = 1)
  *****************************************/
 if ($mode === "set_ocac") {
 
-    $email = isset($_POST['email']) ? trim($_POST['email']) : "";
-
-    if ($email === "") {
-        echo json_encode(["success" => false, "message" => "Email is required"]);
-        exit;
-    }
-
     $db->begin_transaction();
 
-    // Reset all
-    if ($db->get_query("UPDATE department SET is_ocac = 0") === false) {
-        $db->rollback();
-        echo json_encode(["success" => false, "message" => "Reset all failed"]);
-        exit;
-    }
+    // 1 Clear existing OCAC (if any)
+    $db->get_query("UPDATE department SET is_ocac = 0 WHERE is_ocac = 1");
 
-    // Set OCAC for email
+    // 2 Set OCAC for given email
     $stmt = $db->prepare(
         "UPDATE department SET is_ocac = 1 WHERE nodalofficer_emailid = ?"
     );
@@ -81,7 +42,7 @@ if ($mode === "set_ocac") {
         echo json_encode([
             "success" => false,
             "message" => "No department found for given email",
-            "email" => $email
+            "email"   => $email
         ]);
         exit;
     }
@@ -91,25 +52,23 @@ if ($mode === "set_ocac") {
     echo json_encode([
         "success" => true,
         "message" => "OCAC updated successfully",
-        "email_set_to_ocac" => $email
+        "email"   => $email,
+        "is_ocac" => 1
     ]);
     exit;
 }
 
 /*****************************************
- * MODE 3 — SET STATUS = 2 FOR SPECIFIC EMAIL (helpdesk)
+ * MODE 2 — SET HELPDESK (is_ocac = 2)
  *****************************************/
 if ($mode === "set_status_2") {
 
-    $email = isset($_POST['email']) ? trim($_POST['email']) : "";
-
-    if ($email === "") {
-        echo json_encode(["success" => false, "message" => "Email is required"]);
-        exit;
-    }
-
     $db->begin_transaction();
 
+    // 1 Clear existing helpdesk (if any)
+    $db->get_query("UPDATE department SET is_ocac = 0 WHERE is_ocac = 2");
+
+    // 2 Set helpdesk for given email
     $stmt = $db->prepare(
         "UPDATE department SET is_ocac = 2 WHERE nodalofficer_emailid = ?"
     );
@@ -121,7 +80,7 @@ if ($mode === "set_status_2") {
         echo json_encode([
             "success" => false,
             "message" => "No department found for given email",
-            "email" => $email
+            "email"   => $email
         ]);
         exit;
     }
@@ -130,9 +89,9 @@ if ($mode === "set_status_2") {
 
     echo json_encode([
         "success" => true,
-        "message" => "Status set to 2 successfully",
-        "email" => $email,
-        "status" => 2
+        "message" => "Helpdesk set successfully",
+        "email"   => $email,
+        "is_ocac" => 2
     ]);
     exit;
 }

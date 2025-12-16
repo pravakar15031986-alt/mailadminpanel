@@ -7,53 +7,50 @@ include_once(__DIR__."/../common/include.php");
 function ldap_get_mobile_number($phoneNumber) {
     global $ldaphost, $ldapadmin_username, $ldapadmin_password, $base_dn;
 
-    // Establish the LDAP connection
     $ldap = ldap_connect($ldaphost);
     ldap_set_option($ldap, LDAP_OPT_PROTOCOL_VERSION, 3);
     ldap_set_option($ldap, LDAP_OPT_REFERRALS, 0);
 
-    // Bind as admin
     if (!@ldap_bind($ldap, $ldapadmin_username, $ldapadmin_password)) {
         http_response_code(400);
-        return false; 
+        return false;
     }
 
-    // Create the filter to search for the specific phone number
     $filter = "(mobile=$phoneNumber)";
-    $attributes = ["mobile"];
+    $attributes = ["mobile", "mail"];
 
-    // Execute the LDAP search
     $search = ldap_search($ldap, $base_dn, $filter, $attributes);
-
-    // If the search failed
     if (!$search) {
         ldap_unbind($ldap);
         return false;
     }
 
-    // Get the results of the search
     $entries = ldap_get_entries($ldap, $search);
-
-    // Close the LDAP connection
     ldap_unbind($ldap);
 
-    // If no entries found, return an empty array
     if ($entries["count"] == 0) {
         return [];
     }
 
-    // Return the found mobile numbers
-    $mobileNumbers = [];
+    $results = [];
+
     for ($i = 0; $i < $entries["count"]; $i++) {
+
+        $email = isset($entries[$i]["mail"][0])
+            ? trim($entries[$i]["mail"][0])
+            : null;
+
         if (!empty($entries[$i]["mobile"])) {
             for ($j = 0; $j < $entries[$i]["mobile"]["count"]; $j++) {
-                $mobileNumbers[] = trim($entries[$i]["mobile"][$j]);
+                $results[] = [
+                    "phone" => trim($entries[$i]["mobile"][$j]),
+                    "email" => $email
+                ];
             }
         }
     }
 
-    // Return the unique mobile numbers
-    return array_values(array_unique($mobileNumbers));
+    return $results;
 }
 
 // ---------------- MAIN REQUEST ------------------

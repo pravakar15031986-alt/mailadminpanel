@@ -218,4 +218,29 @@ class Database
     {
         $this->closeConnection();
     }
+
+    public function begin_transaction(): bool
+    {
+        return $this->con->begin_transaction();
+    }
+
+    public function commit(): bool
+    {
+        return $this->con->commit();
+    }
+
+    public function rollback(): bool
+    {
+        return $this->con->rollback();
+    }
+    public function affected_rows(): int
+    {
+        return $this->con->affected_rows;
+    }
+
+    public function prepare(string $sql): mysqli_stmt|false
+    {
+        return $this->con->prepare($sql);
+    }
+
 }

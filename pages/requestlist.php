@@ -33,34 +33,44 @@ $_SESSION["currentPage"] = "Request List";
 
                 <?php
 
-                $url = getEnvValue("GET_APPLICATIONS_URL") . "/departmentapplicationlist/get_applications?status=1&page=1&per_page=20";
+                  $url = getEnvValue("GET_APPLICATIONS_URL") . "/departmentapplicationlist/get_applications";
 
+                  // Data to send in the POST request
+                  $data = [
+                      'status' => 1,
+                      'page' => 1,
+                      'per_page' => 20
+                  ];
+                  echo $url .= "?". http_build_query($data);
+                  // Init curl
+                  $ch = curl_init();
 
-                // init curl
-                $ch = curl_init();
+                  // Options for the POST request
+                  curl_setopt($ch, CURLOPT_URL, $url);
+                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  // curl_setopt($ch, CURLOPT_POST, true); // Use POST method
+                  // curl_setopt($ch, CURLOPT_POSTFIELDS, ); // Send the data as URL-encoded
 
-                // options
-                curl_setopt($ch, CURLOPT_URL, $url);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  // Execute the request
+                 echo  $response = curl_exec($ch);
 
-                // execute
-                $response = curl_exec($ch);
+                  // Check for errors
+                  if (curl_errno($ch)) {
+                      error_log('CURL Error: ' . curl_error($ch));
+                  } else {
+                      // Decode the JSON response
+                      $data = json_decode($response, true);
+                      
+                      // Check if 'applications' exists in the response
+                      if (isset($data['applications'])) {
+                          $applications = $data['applications'];
+                      } else {
+                          error_log('No applications found in the response');
+                      }
+                  }
 
-                error_log($response);
-                // close
-                curl_close($ch);
-
-                // decode json
-                $data = json_decode($response, true);
-                // echo "<pre>";
-                // echo "RAW RESPONSE:\n";
-                // var_dump($response);
-                // echo "\nCURL ERROR:\n";
-                // var_dump(curl_error($ch));
-                // exit;
-
-
-                $applications = $data['applications'];
+                  // Close the cURL session
+                  curl_close($ch);
 
                 $i = 1;
                 if (!empty($applications) && is_array($applications)) {

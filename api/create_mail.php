@@ -94,12 +94,12 @@ if (empty($result["success"])) {
     exit;
 }
 
-$mail_id = $result["mail_id"] ?? null;
+$created_email = $result["created_email"] ?? null;
 
-if (!$mail_id) {
+if (!$created_email) {
     echo json_encode([
         "success" => false,
-        "message" => "Mail created but helper did not return mail_id"
+        "message" => "Mail created but helper did not return created_email"
     ]);
     exit;
 }
@@ -108,7 +108,10 @@ if (!$mail_id) {
 /* -------------------------------------------------------
    UPDATE STATUS IN EXTERNAL SYSTEM
 ------------------------------------------------------- */
-$updateBase = trim(getEnvValue("UPDATE_STATUS_URL") ?? '');
+$updateBase = getEnvValue("GET_APPLICATIONS_URL") . "/departmentapplicationlist/complete";
+
+
+// $updateBase = trim(getEnvValue("UPDATE_STATUS_URL") ?? '');
 $updateResponse = "NOT_SENT";
 
 if ($updateBase) {
@@ -118,7 +121,7 @@ if ($updateBase) {
     $payload = [
         "remark"  => $remark,
         "status"  => 3,
-        "mail_id" => $mail_id
+        "created_email" => $created_email
     ];
 
     $ch = curl_init($finalUpdateUrl);
@@ -146,7 +149,7 @@ if ($updateBase) {
 } else {
     $updateDebug = [
         "attempted" => false,
-        "reason"    => "UPDATE_STATUS_URL missing in .env"
+        "reason"    => "url missing in .env"
     ];
 }
 
@@ -157,7 +160,7 @@ if ($updateBase) {
 echo json_encode([
     "success" => true,
     "message" => "Mail created successfully",
-    "mail_id" => $mail_id,
+    "created_email" => $created_email,
     "status"  => 3,              
     "update"  => $updateDebug
 ]);

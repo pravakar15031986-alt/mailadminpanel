@@ -102,31 +102,47 @@ $(document).on("click", ".appApproved", function () {
                 dataType: "json",
 
                 success: function (resp) {
-                if (resp.success) {
+
+                // FULL SUCCESS (mail + status update)
+                if (resp.success && resp.status === 3) {
 
                     Swal.fire(
                         'Created!',
-                        'Mail ID created successfully: ' + resp.mail_id,
+                        'Mail ID created successfully: ' + resp.created_email,
                         'success'
                     ).then(() => {
 
-                        // status propagation
-                        if (resp.status === 3) {
+                        // Close sidebar
+                        closeNav5();
 
-                            // Close sidebar
-                            closeNav5();
-
-                            // Reload DataTable to reflect COMPLETED status
-                            if ($.fn.DataTable.isDataTable('#allrequest')) {
-                                $('#allrequest').DataTable().ajax.reload(null, false);
-                            }
+                        // Reload DataTable
+                        if ($.fn.DataTable.isDataTable('#allrequest')) {
+                            $('#allrequest').DataTable().ajax.reload(null, false);
                         }
                     });
 
-                } else {
-                    Swal.fire('Error', resp.message || 'Operation failed', 'error');
+                }
+                // PARTIAL SUCCESS (mail created, status update failed)
+                else if (resp.created_email) {
+
+                    Swal.fire(
+                        'Warning',
+                        resp.message || ('Mail created: ' + resp.created_email + ', but status update failed'),
+                        'warning'
+                    );
+
+                }
+                // COMPLETE FAILURE
+                else {
+
+                    Swal.fire(
+                        'Error',
+                        resp.message || 'Operation failed',
+                        'error'
+                    );
                 }
             }
+
             ,
 
                 error: function () {

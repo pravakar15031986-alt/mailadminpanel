@@ -1,57 +1,61 @@
 $(document).ready(function () {
-    function loadLogs(scrollToBottom = false) {
-        $.ajax({
-            url: "manage/logs_ajax.php",
-            method: "GET",
-            dataType: "json",
-            success: function (resp) {
-                if (!resp.success) {
-                    $("#nginxLogContainer").html(
-                        "<span style='color:red;'>Failed to load logs.</span>"
-                    );
-                    return;
-                }
 
-                let formatted = formatLogs(resp.logs);
+    const container = $("#nginxLogContainer");
+    let source = null;
+    let disconnectedShown = false;
 
-                $("#nginxLogContainer").html(formatted);
+    function startStream() {
+        if (source) return;
 
-                if (scrollToBottom) {
-                    let container = $("#nginxLogContainer");
-                    container.scrollTop(container[0].scrollHeight);
-                }
-            },
-            error: function () {
-                $("#nginxLogContainer").html(
-                    "<span style='color:red;'>Error loading logs.</span>"
+        disconnectedShown = false;
+        source = new EventSource("manage/logs_sse.php");
+
+        source.onmessage = function (e) {
+            if (!e.data) return; // ignore heartbeats
+
+            container.append(
+                `<div class="log-line">${formatLine(e.data)}</div>`
+            );
+            container.scrollTop(container[0].scrollHeight);
+        };
+
+        source.onerror = function () {
+            if (!disconnectedShown) {
+                container.append(
+                    "<div style='color:red;'>Log stream disconnected</div>"
                 );
+                disconnectedShown = true;
             }
-        });
+            stopStream();
+        };
     }
 
-    // Pretty-format logs with colors
-    function formatLogs(lines) {
-        return lines
-            .map(line => {
-                if (line.includes("[error]")) {
-                    return `<span style='color:#ff4d4d;'>${line}</span>`;
-                }
-                if (line.includes("[warn]") || line.includes("Warning")) {
-                    return `<span style='color:#ffaa00;'>${line}</span>`;
-                }
-                if (line.includes("[notice]")) {
-                    return `<span style='color:#4da6ff;'>${line}</span>`;
-                }
-                return `<span>${line}</span>`;
-            })
-            .join("<br>");
+    function stopStream() {
+        if (source) {
+            source.close();
+            source = null;
+        }
     }
 
-    // Load logs immediately
-    loadLogs(true);
+    function formatLine(line) {
+        if (line.includes("[error]")) {
+            return `<span style="color:#ff4d4d">${line}</span>`;
+        }
+        if (line.includes("[warn]") || line.includes("Warning")) {
+            return `<span style="color:#ffaa00">${line}</span>`;
+        }
+        if (line.includes("[notice]")) {
+            return `<span style="color:#4da6ff">${line}</span>`;
+        }
+        return `<span>${line}</span>`;
+    }
 
-    // Auto-refresh every 10 seconds
-    setInterval(() => {
-        loadLogs(false);
-    }, 10000);
+    $("#pauseLogs").on("click", stopStream);
+    $("#resumeLogs").on("click", startStream);
+    $("#clearLogs").on("click", () => container.empty());
+
+    //  Correct way to close SSE when leaving page
+    window.addEventListener("pagehide", stopStream);
+
+    startStream();
 });

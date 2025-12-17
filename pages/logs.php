@@ -3,12 +3,18 @@
         <h4 class="mb-0">NGINX Error Logs</h4>
 
         <span id="logRefreshStatus" style="font-size: 12px; color:#888;">
-            Auto-refresh: ON (every 10s) ||
+      
             Errors → Red ||
             Warnings → Yellow ||
             Notices → Blue ||
             Normal logs → Green
         </span>
+        <div class="mb-2">
+    <button id="pauseLogs" class="btn btn-warning btn-sm">Pause</button>
+    <button id="resumeLogs" class="btn btn-success btn-sm">Resume</button>
+    <button id="clearLogs" class="btn btn-danger btn-sm">Clear</button>
+    </div>
+
     </div>
 
     <div id="nginxLogContainer"

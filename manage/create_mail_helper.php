@@ -31,7 +31,7 @@ function createMailAccount(Database $db, array $app)
         $count++;
     }
 
-    $mail_id = $username . getEnvValue("DOMAIN");
+    $created_email = $username . getEnvValue("DOMAIN");
 
 
     /* -------------------------------------------------------
@@ -42,7 +42,7 @@ function createMailAccount(Database $db, array $app)
         "cn"          => $app['common_name'],
         "sn"          => $app['last_name'],
         "givenName"   => $app['first_name'],
-        "mail"        => $mail_id,
+        "mail"        => $created_email,
         "uid"         => $username,
     ];
 
@@ -125,7 +125,7 @@ function createMailAccount(Database $db, array $app)
     ------------------------------------------------------- */
     return [
         "success" => true,
-        "mail_id" => $mail_id
+        "created_email" => $created_email
     ];
 }
 ?>

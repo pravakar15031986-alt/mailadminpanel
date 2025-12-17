@@ -41,7 +41,7 @@ $_SESSION["currentPage"] = "Request List";
                       'page' => 1,
                       'per_page' => 20
                   ];
-                  echo $url .= "?". http_build_query($data);
+                  // echo $url .= "?". http_build_query($data);
                   // Init curl
                   $ch = curl_init();
 
@@ -52,11 +52,12 @@ $_SESSION["currentPage"] = "Request List";
                   // curl_setopt($ch, CURLOPT_POSTFIELDS, ); // Send the data as URL-encoded
 
                   // Execute the request
-                 echo  $response = curl_exec($ch);
+                //  echo  $response = curl_exec($ch);
+                 $response = curl_exec($ch);
 
                   // Check for errors
                   if (curl_errno($ch)) {
-                      error_log('CURL Error: ' . curl_error($ch));
+                      echo('CURL Error: ' . curl_error($ch));
                   } else {
                       // Decode the JSON response
                       $data = json_decode($response, true);
@@ -65,7 +66,7 @@ $_SESSION["currentPage"] = "Request List";
                       if (isset($data['applications'])) {
                           $applications = $data['applications'];
                       } else {
-                          error_log('No applications found in the response');
+                          echo('No applications found in the response');
                       }
                   }
 

@@ -35,43 +35,41 @@ $_SESSION["currentPage"] = "Request List";
 
                   $url = getEnvValue("GET_APPLICATIONS_URL") . "/departmentapplicationlist/get_applications";
 
-                  // Data to send in the POST request
-                  $data = [
-                      'status' => 1,
-                      'page' => 1,
+                  $params = [
+                      'status'   => 1,
+                      'page'     => 1,
                       'per_page' => 20
                   ];
-                  // echo $url .= "?". http_build_query($data);
+
+                  // Build GET URL
+                  $url .= '?' . http_build_query($params);
+
                   // Init curl
                   $ch = curl_init();
 
-                  // Options for the POST request
+                  // GET request options
                   curl_setopt($ch, CURLOPT_URL, $url);
                   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                  // curl_setopt($ch, CURLOPT_POST, true); // Use POST method
-                  // curl_setopt($ch, CURLOPT_POSTFIELDS, ); // Send the data as URL-encoded
 
-                  // Execute the request
-                //  echo  $response = curl_exec($ch);
-                 $response = curl_exec($ch);
+                  // Execute request
+                  $response = curl_exec($ch);
 
                   // Check for errors
                   if (curl_errno($ch)) {
-                      echo('CURL Error: ' . curl_error($ch));
+                      echo 'CURL Error: ' . curl_error($ch);
                   } else {
-                      // Decode the JSON response
                       $data = json_decode($response, true);
-                      
-                      // Check if 'applications' exists in the response
+
                       if (isset($data['applications'])) {
                           $applications = $data['applications'];
                       } else {
-                          echo('No applications found in the response');
+                          echo 'No applications found in the response';
                       }
                   }
 
-                  // Close the cURL session
+                  // Close curl
                   curl_close($ch);
+
 
                 $i = 1;
                 if (!empty($applications) && is_array($applications)) {

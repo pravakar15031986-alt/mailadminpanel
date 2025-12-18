@@ -188,6 +188,40 @@ if (!alreadyMigrated($con, 'department')) {
         echo "Table '{$table_name}' creation failed.<br>";
     }
 }
+if (!alreadyMigrated($con, 'department_alter_constraints')) {
+
+    $sqls = [
+
+
+        // Unique department name
+        "ALTER TABLE department 
+         ADD UNIQUE KEY department_name (department_name)",
+
+        //  Unique department short name
+        "ALTER TABLE department 
+         ADD UNIQUE KEY department_shortname (department_shortname)",
+
+        //  One nodal officer → one department
+        "ALTER TABLE department 
+         ADD UNIQUE KEY nodalifficer_id (nodalifficer_id)"
+    ];
+
+    $success = true;
+
+    foreach ($sqls as $query) {
+        if (!$con->get_query($query)) {
+            $success = false;
+            break;
+        }
+    }
+
+    if ($success) {
+        markMigrated($con, 'department_alter_constraints');
+        echo "Department table altered successfully.<br>";
+    } else {
+        echo "Department table alteration failed.<br>";
+    }
+}
 
 echo "<br>...Migrations complete. Total migrations run in this session: {$migration_count}<br>";
 ?>

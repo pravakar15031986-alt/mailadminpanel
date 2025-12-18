@@ -2,3 +2,5 @@ vendor/
 composer.lock
 Faker-1.21.0.zip
 .env
+logs/
+*.log

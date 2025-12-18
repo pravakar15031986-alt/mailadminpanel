@@ -132,11 +132,12 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
     $localImap = false;
     if (!$mbox) {
         $mbox = @imap_open(
-            '{' . $imaphost . ':' . $imapport . '}',
-            $cyrusadmin_username,
-            $cyrusadmin_password,
-            OP_HALFOPEN
-        );
+        '{' . $imaphost . ':' . $imapport . '}',
+        $cyrusadmin_username,
+        $cyrusadmin_password,
+        OP_HALFOPEN
+    );
+
 
         if (!$mbox) {
             error_log("IMAP: Connection failed - " . imap_last_error());
@@ -206,4 +207,21 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
 
 }
 
+
+function info_log(string $message): void
+{
+    $logDir  = __DIR__ . '/../logs';
+    $logFile = $logDir . '/app_info.log';
+
+    
+    if (!is_dir($logDir)) {
+        mkdir($logDir, 0755, true);
+    }
+
+    file_put_contents(
+        $logFile,
+        '[' . date('Y-m-d H:i:s') . '] INFO: ' . $message . PHP_EOL,
+        FILE_APPEND | LOCK_EX
+    );
+}
 

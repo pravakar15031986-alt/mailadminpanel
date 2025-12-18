@@ -106,11 +106,20 @@ $(document).on("click", ".appApproved", function () {
                 // FULL SUCCESS (mail + status update)
                 if (resp.success && resp.status === 3) {
 
-                    Swal.fire(
-                        'Created!',
-                        'Mail ID created successfully: ' + resp.created_email,
-                        'success'
-                    ).then(() => {
+                    Swal.fire({
+                    title: 'Created!',
+                    html: `
+                        <b>Mail ID:</b> ${resp.created_email}<br>
+                        <b>Password:</b> <code>${resp.password}</code>
+                        <br><br>
+                        <small style="color:red;">
+                            Please copy and share this password securely.<br>
+                            It will not be shown again.
+                        </small>
+                    `,
+                    icon: 'success'
+                })
+                    .then(() => {
 
                         // Close sidebar
                         closeNav5();

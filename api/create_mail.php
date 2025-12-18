@@ -95,6 +95,8 @@ if (empty($result["success"])) {
 }
 
 $created_email = $result["created_email"] ?? null;
+$password = $result["password"] ?? null;
+
 
 if (!$created_email) {
     echo json_encode([
@@ -158,12 +160,14 @@ if ($updateBase) {
    FINAL RESPONSE
 ------------------------------------------------------- */
 echo json_encode([
-    "success" => true,
-    "message" => "Mail created successfully",
-    "created_email" => $created_email,
-    "status"  => 3,              
-    "update"  => $updateDebug
+    "success"        => true,
+    "message"        => "Mail created successfully",
+    "created_email"  => $created_email,
+    "password"       => $password,   
+    "status"         => 3,
+    "update"         => $updateDebug
 ]);
+
 
 
 exit;

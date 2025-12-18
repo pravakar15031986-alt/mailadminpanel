@@ -1,131 +1,90 @@
 <?php
 
+require_once(__DIR__ . "/../common/include/db.php");
+require_once(__DIR__ . "/UserService.php");
+
+
+/**
+ * Create mail account using the SAME logic as users.php::createUser()
+ */
+/**
+ * Create mail account using UserService::createUser()
+ */
 function createMailAccount(Database $db, array $app)
 {
     /* -------------------------------------------------------
-       1) Generate a Unique Username
+       1) Generate Unique Username 
     ------------------------------------------------------- */
     $baseUsername = strtolower($app['first_name'] . "." . $app['last_name']);
     $username = $baseUsername;
     $count = 1;
 
-    // Prepare LDAP
-    $ldapBase = getEnvValue("USER_DN");
-    $ldap = ldap_connect(getEnvValue("LDAPHOST"));
-    ldap_set_option($ldap, LDAP_OPT_PROTOCOL_VERSION, 3);
-
-    if (!ldap_bind($ldap, getEnvValue("LDAPADMIN_USERNAME"), getEnvValue("LDAPADMIN_PASSWORD"))) {
-        return ["success" => false, "message" => "LDAP bind failed"];
+    while (ldap_user_exists($username) || db_user_exists($username)) {
+        $username = $baseUsername . $count++;
     }
-
-    // Check duplicates in LDAP
-    while (true) {
-        $dn = "uid=$username,$ldapBase";
-        $check = @ldap_read($ldap, $dn, "(objectClass=*)");
-
-        if ($check === false) {
-            break; // username is available
-        }
-
-        $username = $baseUsername . $count;
-        $count++;
-    }
-
-    $created_email = $username . getEnvValue("DOMAIN");
-
 
     /* -------------------------------------------------------
-       2) Create LDAP User
+       2) Prepare data EXACTLY as createUser() expects
     ------------------------------------------------------- */
-    $entry = [
-        "objectClass" => ["inetOrgPerson", "organizationalPerson", "top"],
-        "cn"          => $app['common_name'],
-        "sn"          => $app['last_name'],
-        "givenName"   => $app['first_name'],
-        "mail"        => $created_email,
-        "uid"         => $username,
+    $userData = [
+        'givenName' => $app['first_name'],
+        'surname'   => $app['last_name'],
+        'cname'     => $app['common_name'],
+        'userid'    => $username,
+        'desig'     => $app['designation'] ?? '',
+        'o'         => $app['department_name'] ?? '',
+        'mnumber'   => $app['mobile'] ?? '',
+        // 'password'  => generateStrongPassword()
+        'password'  => generateStrongPassword(
+        $app['first_name'],
+        $app['mobile'] ?? ''
+    )
+
     ];
 
-    $dn = "uid=$username,$ldapBase";
-
-    if (@ldap_add($ldap, $dn, $entry) === false) {
-        $err = ldap_error($ldap);
-        if ($err !== "Already exists") {
-            return ["success" => false, "message" => "LDAP add failed: $err"];
-        }
-    }
-
-
     /* -------------------------------------------------------
-       3) Create Cyrus IMAP Mailbox (Correct Format!)
+       3) Call SERVICE 
     ------------------------------------------------------- */
-    $imapHost = getEnvValue("IMAPHOST");
-    $imapPort = getEnvValue("IMAPPORT");
+    $result = createUser($userData, null, null, $db);
 
-    $imap = @imap_open(
-        "{" . $imapHost . ":" . $imapPort . "/imap/notls}",
-        getEnvValue("CYRUSADMIN_USERNAME"),
-        getEnvValue("CYRUSADMIN_PASSWORD")
-    );
-
-    if (!$imap) {
-        return ["success" => false, "message" => "Cyrus connection failed"];
+    if (empty($result['success'])) {
+        return [
+            'success' => false,
+            'message' => $result['message'] ?? 'User creation failed'
+        ];
     }
-
-    // CORRECT CYRUS FORMAT + UTF7 encoding
-    $mailbox = "{" . $imapHost . ":" . $imapPort . "}" . "user/" . $username;
-    $mailboxUTF7 = imap_utf7_encode($mailbox);
-
-    // Check if mailbox exists
-    $list = imap_getmailboxes($imap, "{" . $imapHost . ":" . $imapPort . "}", "*");
-    $exists = false;
-
-    if ($list !== false) {
-        foreach ($list as $mbox) {
-            if ($mbox->name === $mailboxUTF7) {
-                $exists = true;
-                break;
-            }
-        }
-    }
-
-    // Create mailbox ONLY if not exists
-    if (!$exists) {
-        if (!imap_createmailbox($imap, $mailboxUTF7)) {
-            return ["success" => false, "message" => "Failed to create Cyrus mailbox"];
-        }
-
-        // Subscribe mailbox (recommended for Cyrus)
-        imap_subscribe($imap, $mailboxUTF7);
-    }
-
 
     /* -------------------------------------------------------
-       4) Insert User Into Local DB
-    ------------------------------------------------------- */
-    $db->select_first("users", "*", "uid = ?", [$username], "s");
-
-    if (empty($db->result)) {
-        $db->insert("users", [
-            "uid"            => $username,
-            "first_name"     => $app["first_name"],
-            "last_name"      => $app["last_name"],
-            "common_name"    => $app["common_name"],
-            "department"     => $app["department_name"],
-            "designation"    => $app["designation"],
-            "mobile"         => $app["mobile"],
-            "assigned_quota" => 1024000,
-            "remaining_quota"=> 1024000
-        ]);
-    }
-
-
-    /* -------------------------------------------------------
-       SUCCESS
+       4) Return result to controller
     ------------------------------------------------------- */
     return [
-        "success" => true,
-        "created_email" => $created_email
-    ];
+    'success'       => true,
+    'created_email' => $username . getEnvValue("DOMAIN"),
+    'uid'           => $username,
+    'password'      => $result['password'] ?? null  
+];
+
 }
-?>
+
+
+/**
+ * Generate strong password
+ */
+// function generateStrongPassword()
+// {
+//     return bin2hex(random_bytes(4)) . 'A1!';
+// }
+
+function generateStrongPassword(string $firstName, string $mobile): string
+{
+    // Normalize first name (remove spaces, lowercase optional)
+    $firstName = preg_replace('/\s+/', '', $firstName);
+
+    // Extract last 4 digits of mobile safely
+    $last4 = substr(preg_replace('/\D/', '', $mobile), -4);
+
+    return $firstName . '@' . $last4;
+}
+
+
+// error_log("TEST USER {$username} PASSWORD: " . $userData['password']);

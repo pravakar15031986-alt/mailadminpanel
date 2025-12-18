@@ -582,11 +582,12 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
     $localImap = false;
     if (!$mbox) {
         $mbox = @imap_open(
-            '{' . $imaphost . ':' . $imapport . '}',
-            $cyrusadmin_username,
-            $cyrusadmin_password,
-            OP_HALFOPEN
-        );
+        '{' . $imaphost . ':' . $imapport . '/imap/notls}',
+        $cyrusadmin_username,
+        $cyrusadmin_password,
+        OP_HALFOPEN
+    );
+
 
         if (!$mbox) {
             error_log("IMAP: Connection failed - " . imap_last_error());

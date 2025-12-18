@@ -87,28 +87,60 @@ function setupUsersPage() {
         if (!isValid) return;
 
         $.ajax({
-            type: 'POST',
-            url: 'manage/adddepartmentaction.php',
-            data: new FormData(this),
-            processData: false,
-            contentType: false,
-            success: function (response) {
+        type: 'POST',
+        url: 'manage/adddepartmentaction.php',
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+
+        success: function (response) {
+
             if (response.status === 'success') {
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: response.message || 'Department saved successfully',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
                 $('.secondbtn').show();
                 $('.fastbtn').hide();
+
                 setTimeout(function () {
                     $('.secondbtn').hide();
                     $('.fastbtn').show();
                     location.reload();
                 }, 2000);
+
             } else {
-                alert(response.message); 
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Warning',
+                    text: response.message || 'Operation failed'
+                });
             }
-            },
-            error: function () {
-                alert("An error occurred.");
+        },
+
+        error: function (xhr) {
+
+            let msg = 'An unexpected error occurred';
+
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                msg = xhr.responseJSON.message;
             }
-        });
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: msg
+            });
+        }
+    });
+
     });
 
 

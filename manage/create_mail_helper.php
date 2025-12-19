@@ -17,11 +17,7 @@ function createMailAccount(Database $db, array $app)
     ------------------------------------------------------- */
     $baseUsername = strtolower($app['first_name'] . "." . $app['last_name']);
     $username = $baseUsername;
-    $count = 1;
-
-    while (ldap_user_exists($username) || db_user_exists($username)) {
-        $username = $baseUsername . $count++;
-    }
+  
 
     /* -------------------------------------------------------
        2) Prepare data EXACTLY as createUser() expects
@@ -37,7 +33,7 @@ function createMailAccount(Database $db, array $app)
         // 'password'  => generateStrongPassword()
         'password'  => generateStrongPassword(
         $app['first_name'],
-        $app['mobile'] ?? ''
+        $app['dob'] ?? null
     )
 
     ];
@@ -59,10 +55,11 @@ function createMailAccount(Database $db, array $app)
     ------------------------------------------------------- */
     return [
     'success'       => true,
-    'created_email' => $username . getEnvValue("DOMAIN"),
-    'uid'           => $username,
-    'password'      => $result['password'] ?? null  
+    'created_email' => $result['email'],
+    'uid'           => $result['uid'],
+    'password'      => $result['password'] ?? null
 ];
+
 
 }
 
@@ -75,16 +72,30 @@ function createMailAccount(Database $db, array $app)
 //     return bin2hex(random_bytes(4)) . 'A1!';
 // }
 
-function generateStrongPassword(string $firstName, string $mobile): string
+function generateStrongPassword(string $firstName, ?string $dob): string
 {
-    // Normalize first name (remove spaces, lowercase optional)
+    
     $firstName = preg_replace('/\s+/', '', $firstName);
 
-    // Extract last 4 digits of mobile safely
-    $last4 = substr(preg_replace('/\D/', '', $mobile), -4);
+    $dobPart = '0000'; 
 
-    return $firstName . '@' . $last4;
+    if (!empty($dob)) {
+        
+        $parts = explode('-', $dob);
+
+        if (count($parts) === 3) {
+            $day   = $parts[2];
+            $month = $parts[1];
+
+            if (ctype_digit($day) && ctype_digit($month)) {
+                $dobPart = $day . $month; 
+            }
+        }
+    }
+
+    return $firstName . '@' . $dobPart;
 }
+
 
 
 // error_log("TEST USER {$username} PASSWORD: " . $userData['password']);

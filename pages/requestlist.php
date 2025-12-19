@@ -56,16 +56,20 @@ $_SESSION["currentPage"] = "Request List";
 
                   // Check for errors
                   if (curl_errno($ch)) {
-                      echo 'CURL Error: ' . curl_error($ch);
-                  } else {
-                      $data = json_decode($response, true);
-
-                      if (isset($data['applications'])) {
-                          $applications = $data['applications'];
-                      } else {
-                          echo 'No applications found in the response';
-                      }
+                      error_log('CURL Error: ' . curl_error($ch));
+                      curl_close($ch);
+                      return;
                   }
+
+                  $data = json_decode($response, true);
+
+                  if (!isset($data['data']) || !is_array($data['data'])) {
+                    error_log('No data found in API response');
+                    $applications = [];
+                  } else {
+                      $applications = $data['data'];
+                  }
+
 
                   // Close curl
                   curl_close($ch);

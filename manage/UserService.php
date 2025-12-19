@@ -90,6 +90,17 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         $localLdap = true;
     }
 
+
+
+    $baseUid = $uid;
+    $uid = getNextUidByCountFromLdap($baseUid, $ds);
+
+
+    if (!$uid) {
+        if ($localLdap) ldap_close($ds);
+        return ['success' => false, 'message' => 'Failed to generate unique UID'];
+    }
+
     $dn = "uid=$uid,$user_dn";
     $info = [
         "cn"            => $cn,
@@ -111,11 +122,42 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         ]
     ];
 
-    if (!@ldap_add($ds, $dn, $info)) {
-        error_log("LDAP: Failed to create user $uid : " . ldap_error($ds));
-        if ($localLdap) ldap_close($ds);
-        return ['success' => false, 'message' => 'LDAP user creation failed'];
+    // if (!@ldap_add($ds, $dn, $info)) {
+    //     error_log("LDAP: Failed to create user $uid : " . ldap_error($ds));
+    //     if ($localLdap) ldap_close($ds);
+    //     return ['success' => false, 'message' => 'LDAP user creation failed'];
+    // }
+
+    $maxRetries = 3;
+
+    for ($attempt = 0; $attempt < $maxRetries; $attempt++) {
+
+        if (@ldap_add($ds, $dn, $info)) {
+            break; 
+        }
+
+        if (ldap_errno($ds) != 68) {
+            return [
+                'success' => false,
+                'message' => ldap_error($ds)
+            ];
+        }
+
+        $uid = getNextUidByCountFromLdap($baseUid, $ds);
+        $dn  = "uid=$uid,$user_dn";
+        $info['uid']  = $uid;
+        $info['mail'] = $uid . $domain;
     }
+
+    if ($attempt === $maxRetries) {
+        return [
+            'success' => false,
+            'message' => 'UID generation failed after retries'
+        ];
+    }
+
+
+
 
     error_log("LDAP: $uid created successfully");
 
@@ -225,3 +267,34 @@ function info_log(string $message): void
     );
 }
 
+
+function getNextUidByCountFromLdap(string $baseUid, $ds): string
+{
+    global $user_dn;
+
+    $safeBase = ldap_escape($baseUid, '', LDAP_ESCAPE_FILTER);
+    $filter   = "(uid={$safeBase}*)";
+
+    // Fetch ONLY uid attribute
+    $search = ldap_search(
+        $ds,
+        $user_dn,
+        $filter,
+        ['uid']
+    );
+
+    if (!$search) {
+        // No users found → base UID is first
+        return $baseUid;
+    }
+
+    $entries = ldap_get_entries($ds, $search);
+    $count   = (int) $entries['count'];
+
+    // If only baseUid exists (xyz), count = 1 → xyz2
+    if ($count === 0) {
+        return $baseUid;
+    }
+
+    return $baseUid . ($count + 1);
+}

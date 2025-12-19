@@ -36,11 +36,14 @@ function openNav5(btn) {
     $("#gpfepfnos").text(obj.pf_id);
     $("#official_add").text(obj.address);
     $("#dept_remark").text(obj.remark);
+    $("#status_updated_by").text(obj.status_updated_by);
+    $("#status_updated_at").text(obj.status_updated_at);
 
     $("#common_name").text(obj.common_name);
     $("#dob").text(obj.dob);
     $("#city").text(obj.city);
     $("#pin_code").text(obj.pin_code);
+    $("#email_type").text(obj.email_type);
     $("#prfd_email").text(obj.official_email1);
     $("#altrnt_email").text(obj.personal_email);
     $("#appcnt_mobile").text(obj.mobile);

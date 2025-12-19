@@ -93,6 +93,7 @@ $_SESSION["currentPage"] = "Request List";
 
                     <td>
                         <?= $row['official_email1']; ?>
+                        <div><small><?= $row['email_type']; ?></small></div>
                     </td>
 
                     <td>
@@ -203,6 +204,18 @@ $_SESSION["currentPage"] = "Request List";
                   </div>
 
                   <div class="row custpb-2">
+                    <div class="col-5"><span class="text-secondary-light">Status Updated by</span></div>
+                    <div class="col-1"><span class="text-secondary-light">:</span></div>
+                    <div class="col-6"><div class="text-secondary-light" id="status_updated_by"></div></div>
+                  </div>
+
+                  <div class="row custpb-2">
+                    <div class="col-5"><span class="text-secondary-light">Status Updated on</span></div>
+                    <div class="col-1"><span class="text-secondary-light">:</span></div>
+                    <div class="col-6"><div class="text-secondary-light" id="status_updated_at"></div></div>
+                  </div>
+
+                  <div class="row custpb-2">
                     <div class="col-5"><span class="text-secondary-light">Admin Remark</span></div>
                     <div class="col-1"><span class="text-secondary-light">:</span></div>
                     <div class="col-6"><div class="text-secondary-light">N/A</div></div>
@@ -238,7 +251,12 @@ $_SESSION["currentPage"] = "Request List";
                   </div>
 
                   <div class="row custpb-2">
-                    <div class="col-5"><span class="text-secondary-light">Preferred Emil ID</span></div>
+                    <div class="col-5"><span class="text-secondary-light"> Email Type</span></div>
+                    <div class="col-1"><span class="text-secondary-light">:</span></div>
+                    <div class="col-6"><div class="text-secondary-light" id="email_type"></div></div>
+                  </div>
+                  <div class="row custpb-2">
+                    <div class="col-5"><span class="text-secondary-light">Preferred Email ID</span></div>
                     <div class="col-1"><span class="text-secondary-light">:</span></div>
                     <div class="col-6"><div class="text-secondary-light" id="prfd_email"></div></div>
                   </div>

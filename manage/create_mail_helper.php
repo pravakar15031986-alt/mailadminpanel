@@ -12,11 +12,28 @@ require_once(__DIR__ . "/UserService.php");
  */
 function createMailAccount(Database $db, array $app)
 {
-    /* -------------------------------------------------------
-       1) Generate Unique Username 
-    ------------------------------------------------------- */
-    $baseUsername = strtolower($app['first_name'] . "." . $app['last_name']);
-    $username = $baseUsername;
+/* -------------------------------------------------------
+   1) Generate Username based on email_type
+------------------------------------------------------- */
+    $emailType = trim($app['email_type'] ?? '');
+
+    if ($emailType === 'Designation Based') {
+
+        $officialEmail = trim($app['official_email1'] ?? '');
+
+        if (empty($officialEmail) || !filter_var($officialEmail, FILTER_VALIDATE_EMAIL)) {
+            return [
+                'success' => false,
+                'message' => 'Designation based email selected but official_email1 is missing or invalid'
+            ];
+        }
+        $username = strtolower(explode('@', $officialEmail)[0]);
+
+    } else {
+ 
+        $username = strtolower($app['first_name'] . "." . $app['last_name']);
+    }
+
   
 
     /* -------------------------------------------------------

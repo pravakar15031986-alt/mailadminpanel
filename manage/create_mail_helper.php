@@ -24,7 +24,7 @@ function createMailAccount(Database $db, array $app)
         if (empty($officialEmail) || !filter_var($officialEmail, FILTER_VALIDATE_EMAIL)) {
             return [
                 'success' => false,
-                'message' => 'Designation based email selected but official_email1 is missing or invalid'
+                'message' => 'Designation based email selected but prefered email is missing or invalid'
             ];
         }
         $username = strtolower(explode('@', $officialEmail)[0]);

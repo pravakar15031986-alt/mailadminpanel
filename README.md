@@ -1,6 +1,6 @@
 # mail-admin-panel
 
-1. Install composer
+1. Install composer (no need now as composer and php faker vendor is removed)
    #sudo apt install composer -y
 
    #sudo composer install
@@ -21,7 +21,8 @@
 
 6. if you want to add more table or to alter a table update the all_script.php accordingly 
 
-7. for any error check error log (sudo tail -f /var/log/apache2/error.log)
+7. for any error check error log (sudo tail -f /var/log/apache2/error.log) (sudo tail -f /var/log/nginix/error.log) 
+   error are also displyed in logs section refresh to see the latest logs 
 
 8. to see the existing ldap users run #php list_ldap_users.php
 

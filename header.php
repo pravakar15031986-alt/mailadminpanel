@@ -64,6 +64,7 @@ $siteName = $host;
    <link rel="stylesheet" href="assets/plugins/datable-buttons/datatables-buttons/css/buttons.bootstrap4.min.css">
   <script>
     const csrfToken = "<?php echo isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : ''; ?>";
+    const BASE_PATH = "<?=$BASE_PATH;?>";
    </script>
 
     <?php if (!check_action_access()) { ?>

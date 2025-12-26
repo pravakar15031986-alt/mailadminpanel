@@ -22,6 +22,9 @@ function setupUsersPage() {
 
     $('#nodalifficer_id').on('change', function () {
         var email = $(this).find('option:selected').text();
+        if(email == "Select"){
+            email = "";
+        }
         $('#nodalofficer_emailid').val(email);
 
         var name = $(this).find('option:selected').data('attribute');
@@ -56,10 +59,10 @@ function setupUsersPage() {
 
         var department_name = $('#department_name').val();
         var department_shortname = $('#department_shortname').val();
-        var nodalifficer_id = $('#nodalifficer_id').val();
-        var nodalofficer_emailid = $('#nodalofficer_emailid').val();
-        var nodalofficer_name = $('#nodalofficer_name').val();
-        var nodalofficer_contact = $('#nodalofficer_contact').val();
+        var nodalifficer_id = $('#nodalifficer_id').val() || '';
+        var nodalofficer_emailid = $('#nodalofficer_emailid').val() || '';
+        var nodalofficer_name = $('#nodalofficer_name').val() || '';
+        var nodalofficer_contact = $('#nodalofficer_contact').val() || '';
 
 
 
@@ -72,17 +75,17 @@ function setupUsersPage() {
             showError("department_shortname", "Short Name is required");
         }
 
-        if (!nodalifficer_id) {
-            showError("nodalifficer_id", "Nodal Officer Emial ID is required");
-        }
+        // if (!nodalifficer_id) {
+        //     showError("nodalifficer_id", "Nodal Officer Emial ID is required");
+        // }
 
-        if (!nodalofficer_name) {
-            showError("nodalofficer_name", "Nodal Officer Name required");
-        }
+        // if (!nodalofficer_name) {
+        //     showError("nodalofficer_name", "Nodal Officer Name required");
+        // }
 
-        if (!nodalofficer_contact) {
-            showError("nodalofficer_contact", "Nodal Officer Contact No. is required");
-        }
+        // if (!nodalofficer_contact) {
+        //     showError("nodalofficer_contact", "Nodal Officer Contact No. is required");
+        // }
 
         if (!isValid) return;
 
@@ -204,6 +207,9 @@ $(document).on("click", ".editBtn", function () {
 
     $('#edit_nodalofficerusername').on('change', function () {
         var email = $(this).find('option:selected').text();
+        if(email == "Select"){
+            email = "";
+        }
         $('#edit_nodalofficer_emailid').val(email);
 
         var name = $(this).find('option:selected').data('attribute2');
@@ -237,9 +243,9 @@ $(document).on("click", ".editBtn", function () {
 
         let editDepartmentName     = $('#edit_departmentname').val();
         let editShortName          = $('#edit_shortname').val();
-        let editOfficerUser        = $('#edit_nodalofficerusername').val();
-        let editOfficerName        = $('#edit_nodalofficername').val();
-        let editOfficerContact     = $('#edit_nodalofficercontact').val();
+        let editOfficerUser        = $('#edit_nodalofficerusername').val() || "";
+        let editOfficerName        = $('#edit_nodalofficername').val() || "";
+        let editOfficerContact     = $('#edit_nodalofficercontact').val() || "";
 
 
         if(!editDepartmentName){
@@ -248,15 +254,15 @@ $(document).on("click", ".editBtn", function () {
         if(!editShortName){
             showError('edit_shortname','Short Name required');
         }
-        if(!editOfficerUser){
-            showError('edit_nodalofficerusername','Select Officer');
-        }
-        if(!editOfficerName){
-            showError('edit_nodalofficername','Name required');
-        }
-        if(!editOfficerContact){
-            showError('edit_nodalofficercontact','Contact required');
-        }
+        // if(!editOfficerUser){
+        //     showError('edit_nodalofficerusername','Select Officer');
+        // }
+        // if(!editOfficerName){
+        //     showError('edit_nodalofficername','Name required');
+        // }
+        // if(!editOfficerContact){
+        //     showError('edit_nodalofficercontact','Contact required');
+        // }
 
         if(!isValid) return;
 

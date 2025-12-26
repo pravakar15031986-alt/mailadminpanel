@@ -135,6 +135,7 @@ if ($ds) {
         <div class="form-group mb-3">
             <label class="mb-1">Nodal Officer Username</label>
                 <select class="form-select" name="nodalifficer_id" id="nodalifficer_id" style="width: 100%;">
+                    <option value="" data-attribute="" data-aatrib="" selected>Select</option>
                     <?php foreach($all_data as $user){ ?>
                         <option value="<?php echo explode('@', $user['mail'])[0]; ?>" data-attribute="<?php echo $user['cn']; ?>" data-aatrib="<?php echo $user['mobile']; ?>"><?php echo $user['mail']; ?></option>
                     <?php } ?>
@@ -179,6 +180,7 @@ if ($ds) {
         <div class="form-group mb-3">
             <label class="mb-1">Nodal Officer Username</label>
             <select class="form-select" name="edit_nodalofficerusername" id="edit_nodalofficerusername" style="width: 100%;">
+                    <option value="" data-attribute2="" data-aatrib2="" selected>Select</option>
                 <?php foreach($all_data as $user){ ?>
                     <option value="<?php echo explode('@', $user['mail'])[0]; ?>" data-attribute2="<?php echo $user['cn']; ?>" data-aatrib2="<?php echo $user['mobile']; ?>"><?php echo $user['mail']; ?></option>
                 <?php } ?>

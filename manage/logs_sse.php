@@ -2,7 +2,7 @@
 header('Content-Type: text/event-stream');
 header('Cache-Control: no-cache');
 header('Connection: keep-alive');
-
+@include_once(__DIR__ . "/../common/include.php");
 set_time_limit(0);
 ob_implicit_flush(true);
 
@@ -13,7 +13,7 @@ session_start();
 
 /* ====== LOG COMMAND ====== */
 $logFile = '/var/log/nginx/error.log';
-$filter  = escapeshellarg('admin-pravas');
+$filter  = escapeshellarg($BASE_PATH);
 
 // $cmd = "tail -n 50-F {$logFile} | grep --line-buffered {$filter}";
 $cmd = "tail -n 200 -F {$logFile} | grep --line-buffered {$filter}";
@@ -26,11 +26,11 @@ $cmd = "tail -n 200 -F {$logFile} | grep --line-buffered {$filter}";
 
 // $cmd = "
 // grep '^{$today}' {$logFile} \
-// | grep 'admin-pravas' \
+// | grep '$BASE_PATH' \
 // | tail -n 200 \
 // && tail -F {$logFile} \
 // | grep --line-buffered '^{$today}' \
-// | grep --line-buffered 'admin-pravas'
+// | grep --line-buffered '$BASE_PATH'
 // ";
 
 

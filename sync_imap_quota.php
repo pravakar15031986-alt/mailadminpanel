@@ -13,6 +13,8 @@ $imapport            = getEnvValue("IMAPPORT");
 $cyrusadmin_username = getEnvValue("CYRUSADMIN_USERNAME");
 $cyrusadmin_password = getEnvValue("CYRUSADMIN_PASSWORD");
 $domain              = getEnvValue("DOMAIN");
+$disableArchive      = (bool)getEnvValue("CREATE_ARCHIVE", "0");
+$BASE_PATH      = getEnvValue("APPLICATION_PATH", "/admin-pravas/");
 
 // Fetch all users from DB
 $users = $db->get_query("SELECT uid, common_name FROM users ORDER BY id ASC");

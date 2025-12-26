@@ -3,6 +3,9 @@ error_reporting(E_ALL);
 if (!function_exists('getEnvValue')) {
     require_once __DIR__ . '/../include.php';
 }
+
+$disableArchive      = (bool)getEnvValue("CREATE_ARCHIVE", "0");
+$BASE_PATH      =  getEnvValue("APPLICATION_PATH", "/admin-pravas/");
 class Database
 {
     private string $db_host;

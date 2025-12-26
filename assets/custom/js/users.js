@@ -11,7 +11,7 @@
 //         scrollX: true,
 //         pageLength: 10,
 //         ajax: {
-//             url: '/admin-pravas/manage/users_ajax.php',
+//             url: BASE_PATH+'manage/users_ajax.php',
 //             type: 'POST'
 //         }
 //     });
@@ -39,7 +39,7 @@ function setupUsersPage() {
         scrollX: true,
         pageLength: 10,
         ajax: {
-            url: '/admin-pravas/manage/users_ajax.php',
+            url: BASE_PATH+'manage/users_ajax.php',
             type: 'POST'
         }
     });

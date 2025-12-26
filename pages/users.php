@@ -4,7 +4,7 @@ $_SESSION["currentPage"] = "All Users";
 ?>
 <link href="assets/css/cropper.min.css" rel="stylesheet">
 <div class="d-none">
-    <form id="exportUsersForm" action="/admin-pravas/manage/users.php" method="post" target="_blank">
+    <form id="exportUsersForm" action="<?=$BASE_PATH;?>manage/users.php" method="post" target="_blank">
         <input type="hidden" name="action" value="export_users">
     </form>
 </div>

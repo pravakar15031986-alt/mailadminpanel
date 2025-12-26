@@ -224,7 +224,7 @@ function print_import_form()
             <input type="file" class="form-control" name="file" id="file" />
         </div>
         <div class="mb-3">
-            <a href="/admin-pravas/assets/data/mail_import_sample.csv" download title="Download Sample CSV">
+            <a href="<?=$BASE_PATH;?>assets/data/mail_import_sample.csv" download title="Download Sample CSV">
                 <i class="fa fa-download"></i>
             </a>
         </div>
@@ -489,7 +489,7 @@ function updateUserPassword($uid, $newPassword)
 function createUser(array $data, $ds = null, $mbox = null, $con = null)
 {
     global $ldaphost, $ldapadmin_username, $ldapadmin_password, $user_dn, $domain;
-    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password;
+    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password, $disableArchive;
     global $con; // ensure global DB connection
 
     // ------------------ VALIDATE DB CONNECTION ------------------
@@ -599,16 +599,31 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         $localImap = true;
     }
 
-    $mailboxBase = "user/$uid$domain";
+    // $mailboxBase = "user/$uid$domain";
+    // $imapActions = [
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase)),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Drafts')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Sent')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Junk')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Trash')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Archive')),
+    //     imap_set_quota($mbox, $mailboxBase, $quota)
+    // ];
     $imapActions = [
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase)),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Drafts')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Sent')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Junk')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Trash')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Archive')),
-        imap_set_quota($mbox, $mailboxBase, $quota)
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Drafts$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Sent$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Junk$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Trash$domain")),
     ];
+
+    // Only create Archive if enabled in .env
+    if (!$disableArchive) {
+        $imapActions[] = imap_createmailbox( $mbox, imap_utf7_encode("{.$imaphost}user/$uid/Archive$domain") );
+    }
+
+    // Always set quota
+    $imapActions[] = imap_set_quota($mbox, "user/$uid$domain", $quota);
 
     if (in_array(false, $imapActions, true)) {
         error_log("IMAP: Mailbox creation failed for $uid");
@@ -1625,8 +1640,47 @@ function ldap_user_exists($uid)
 }
 
 /*---------------------------------- fetch user data from db insted of ldap server ---------------------------------------------*/
+function fetchAllUsers()
+{
+    global $con, $domain;
 
+    $sql = "
+        SELECT 
+            ua.uid         AS uid,
+            u.common_name  AS cn,
+            u.department   AS department,
+            u.designation  AS title,
+            u.mobile       AS mobile,
+            u.status       AS status
+        FROM users u
+        INNER JOIN uid_aliases ua
+            ON ua.user_id = u.id
+           AND ua.is_primary = 1
+        ORDER BY u.id
+    ";
 
+    $result = $con->get_query($sql);
+
+    if ($result === false || $result->num_rows === 0) {
+        return [];
+    }
+
+    $rows = $result->fetch_all(MYSQLI_ASSOC);
+
+    return array_map(static function ($row) use ($domain) {
+        return [
+            'uid'    => $row['uid'],
+            'mail'   => $row['uid'] . $domain,
+            'cn'     => $row['cn'],
+            'o'      => $row['department'],
+            'title'  => $row['title'],
+            'mobile' => $row['mobile'],
+            'locked' => ($row['status'] === 'locked')
+        ];
+    }, $rows);
+}
+
+/*
 function fetchallUsersBatched()
 {
     global $con, $domain;
@@ -1673,6 +1727,7 @@ function fetchallUsersBatched()
     }
     return $allUsers;
 }
+*/
 
 // function fetchallUsersBatched()
 // {
@@ -1722,55 +1777,4 @@ function fetchallUsersBatched()
 //     return $allUsers;
 // }
 
-function createFakeUsers($count = 5)
-{
-    // Initialize the Faker library
-    $faker = Faker\Factory::create();
-    $results = [];
-
-    for ($i = 0; $i < $count; $i++) {
-        $firstName = $faker->firstName;
-        $lastName = $faker->lastName;
-        
-        // Generate a unique username (e.g., jane.doe)
-        $baseUid = strtolower(preg_replace('/[^a-z]/i', '', $firstName) . '.' . preg_replace('/[^a-z]/i', '', $lastName));
-        $uid = $baseUid;
-        $num = 1;
-        // Uses your existing function to check for duplicates in LDAP
-        while (ldap_user_exists($uid)) { 
-            $uid = $baseUid . $num++;
-        }
-
-        // Generate a strong password that meets common policies
-        $password = $faker->password(10, 16) . 'A1!';
-
-        // Assemble the user data, matching the structure your createUser() function expects
-        $userData = [
-            'givenName' => $firstName,
-            'surname'   => $lastName,
-            'cname'     => "$firstName $lastName",
-            'userid'    => $uid,
-            'desig'     => $faker->jobTitle,
-            'o'         => $faker->company,
-            'mnumber'   => $faker->phoneNumber,
-            'password'  => $password,
-        ];
-
-        // Capture the output from your existing createUser function
-        ob_start();
-        createUser($userData);
-        $output = ob_get_clean();
-
-        $results[] = [
-            'uid' => $uid,
-            'result' => trim($output),
-        ];
-    }
-
-    return [
-        'success' => true, 
-        'message' => "Attempted to create $count fake users.",
-        'details' => $results
-    ];
-}
 ?>

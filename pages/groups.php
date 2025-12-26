@@ -92,7 +92,7 @@ $json_decoded = json_decode($json_data, TRUE);
                                 <div class="btn-group">
                                     <!-- Export Members -->
                                     <form class="form-inline" id="exportGroupForm_<?= htmlspecialchars($result["cn"]); ?>" 
-                                          action="/admin-pravas/manage/groups.php" method="post" target="_blank">
+                                          action="<?=$BASE_PATH;?>manage/groups.php" method="post" target="_blank">
                                         <input type="hidden" name="groupMail" value='<?= htmlspecialchars($result['mail']); ?>'>
                                         <input type="hidden" name="action" value="export_group_members">
                                         <button class="btn btn-primary btn-sm">

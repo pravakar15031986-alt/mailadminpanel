@@ -48,7 +48,7 @@ function db_user_exists($uid)
 function createUser(array $data, $ds = null, $mbox = null, $con = null)
 {
     global $ldaphost, $ldapadmin_username, $ldapadmin_password, $user_dn, $domain;
-    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password;
+    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password, $disableArchive;
     global $con; // global DB connection
 
     /* ------------------ VALIDATE DB CONNECTION ------------------ */
@@ -189,16 +189,33 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         $localImap = true;
     }
 
-    $mailboxBase = "user/$uid$domain";
+    // $mailboxBase = "user/$uid$domain";
+    // $imapActions = [
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase)),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Drafts')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Sent')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Junk')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Trash')),
+    //     imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Archive')),
+    //     imap_set_quota($mbox, $mailboxBase, $quota)
+    // ];
+
     $imapActions = [
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase)),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Drafts')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Sent')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Junk')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Trash')),
-        imap_createmailbox($mbox, imap_utf7_encode('{' . $imaphost . '}' . $mailboxBase . '/Archive')),
-        imap_set_quota($mbox, $mailboxBase, $quota)
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Drafts$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Sent$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Junk$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Trash$domain")),
     ];
+
+    // Only create Archive if enabled in .env
+    if (!$disableArchive) {
+        $imapActions[] = imap_createmailbox( $mbox, imap_utf7_encode("{.$imaphost}user/$uid/Archive$domain") );
+    }
+
+    // Always set quota
+    $imapActions[] = imap_set_quota($mbox, "user/$uid$domain", $quota);
+
 
     if (in_array(false, $imapActions, true)) {
         error_log("IMAP: Mailbox creation failed for $uid");

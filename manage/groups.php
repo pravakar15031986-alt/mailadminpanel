@@ -211,7 +211,7 @@ function print_edit_form($uid)
                     <form class="row mb-4" method="post" id="addMulitipleUsersToGroupForm" onsubmit="return addMultiUsersToGroup(this)">
                         <h6>Impor Group Members</h6>
                         <div class="col-12">
-                            <a href="/admin-pravas/assets/data/import_group_member.csv" download title="Download Sample CSV"><i class="fa fa-download"></i></a>
+                            <a href="<?=$BASE_PATH;?>assets/data/import_group_member.csv" download title="Download Sample CSV"><i class="fa fa-download"></i></a>
                             <input type="hidden" name="groupMail" id="GroupForBulkAddMembers" value="<?= htmlspecialchars($uid); ?>">
                         </div>
                         <div class="col-6">

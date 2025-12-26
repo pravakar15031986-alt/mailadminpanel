@@ -145,7 +145,7 @@ function renderAddToGroupForm(string $groupMail, array $allUsers, array $memberE
             <p class="mb-2">Drag and Drop file here or <a href="#" id="chooseFile" class="chosefiles">Choose file</a></p>
             <small class="text-muted">Supported format: CSV &nbsp; | &nbsp; Maximum size: 30MB</small>
             <div class="downsampCsv">
-                <a href="/admin-pravas/assets/data/import_group_member.csv" download title="Download Sample CSV">
+                <a href="<?=$BASE_PATH;?>assets/data/import_group_member.csv" download title="Download Sample CSV">
                     <i class="fa fa-download"></i> Download Sample CSV! 
                 </a>
             </div>

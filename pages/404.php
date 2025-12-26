@@ -9,7 +9,7 @@
         <div class="content-card p-4 mb-4 fade-in">
             <h1 class="mb-3"> Content To Be added Soon. </h1>
             <p class="mb-0">&nbsp;</p>
-            <p class="mb-0"><a href="/admin-pravas/">Go back to Home</a></p>
+            <p class="mb-0"><a href="<?=$BASE_PATH;?>">Go back to Home</a></p>
         </div>
     </div>
 </div>

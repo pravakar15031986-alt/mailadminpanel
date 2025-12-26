@@ -13,7 +13,7 @@ $_SESSION["currentPage"] = "All Users";
                     <p class="mb-2">Drag and Drop file here or <a href="#" id="chooseFile" class="chosefiles">Choose file</a></p>
                     <small class="text-muted">Supported format: CSV &nbsp; | &nbsp; Maximum size: 30MB</small>
                     <div class="downsampCsv">
-                        <a href="/admin-pravas/assets/data/mail_import_sample.csv" download="" title="Download Sample CSV">
+                        <a href="<?=$BASE_PATH;?>assets/data/mail_import_sample.csv" download="" title="Download Sample CSV">
                             <i class="fa fa-download"></i> Download Sample CSV! 
                         </a>
                     </div>

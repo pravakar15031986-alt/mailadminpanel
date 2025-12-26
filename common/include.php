@@ -97,6 +97,8 @@ $imaphost = getEnvValue('IMAPHOST', "mail.tcubemail.com");
 $imapport = getEnvValue('IMAPPORT', "143");
 $cyrusadmin_username = getEnvValue('CYRUSADMIN_USERNAME', "cyrusadm");
 $cyrusadmin_password = getEnvValue('CYRUSADMIN_PASSWORD', "cntx@123");
+$disableArchive      = (bool)getEnvValue("CREATE_ARCHIVE", "0");
+$BASE_PATH      = getEnvValue("APPLICATION_PATH", "/admin-pravas/");
 
 function getMailboxQuota($userId) {
     // Access global variables

@@ -68,12 +68,6 @@
 
 <script>
   $(function () {
-    var Toast = Swal.mixin({
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000
-    });
 
     $('.successmsg').click(function () {
       toastr.success('task details updated successfully.')
@@ -88,7 +82,6 @@
       toastr.warning('Lorem ipsum dolor sit amet, consetetur sadipscing elitr.')
     });
 
-
     $('#logoutbtn').click(function () {
       Swal.fire({
         title: 'Are you sure?',
@@ -99,12 +92,16 @@
         cancelButtonColor: '#d33',
         confirmButtonText: 'Yes, Logout!'
       }).then((result) => {
-        logoutSubmit();
-      })
+        if (result.isConfirmed) {
+          logoutSubmit();
+        }
+      });
     });
 
   });
 </script>
+
+
 <script type="text/javascript">
   $(window).on("load", function () {
     // Fade Out

@@ -28,6 +28,38 @@
 //     });
 // }
 
+
+// function formatName(value) {
+//     // Allow only letters
+//     value = value.replace(/[^a-zA-Z]/g, ""); // remove numbers & special chars
+//     value = value.toLowerCase();              // all lowercase
+
+//     if (!value) return "";
+
+//     return value.charAt(0).toUpperCase() + value.slice(1);
+// }
+
+// function updateEmail() {
+//     let firstName = $("#editUsergivenName").val();
+//     let lastName = $("#editUserSurname").val();
+
+//     firstName = formatName(firstName);
+//     lastName = formatName(lastName);
+
+//     $("#editUsergivenName").val(firstName);
+//     $("#editUserSurname").val(lastName);
+
+//     if (firstName && lastName) {
+//         $("#editUseruserid").val(
+//             firstName.toLowerCase() + "." + lastName.toLowerCase()
+//         );
+//     } else {
+//         $("#editUseruserid").val("");
+//     }
+// }
+
+
+
 // Only Saearch When Enter is pressed
 function setupUsersPage() {
     var table = $('#example3').DataTable({
@@ -54,6 +86,8 @@ function setupUsersPage() {
             table.search(query).draw();
         }
     });
+
+    // $("#editUsergivenName, #editUserSurname").on("input", updateEmail);
 }
 
 
@@ -456,6 +490,13 @@ function confirmAliasDelete(uid, aliasEmail) {
 
 //     return false;
 // }
+
+
+
+
+
+
+
 function updateUserFormSubmit(form) {
     event.preventDefault();
 
@@ -591,6 +632,8 @@ function updateUserFormSubmit(form) {
 
     return false;
 }
+
+
 function updateUserPasswordSubmit(form) {
     event.preventDefault();
     const newPasswordField = form.querySelector('#new_password');
@@ -920,6 +963,11 @@ function submitExportForm() {
 
 //  New Updated Form Submit Part with validation
 
+
+
+
+
+
 function createUserFormSubmit(form) {
     event.preventDefault();
     const uidField = form.querySelector('#editUseruserid');
@@ -1112,7 +1160,10 @@ function createUserFormSubmit(form) {
         }
 
         // All validations passed — proceed to submit
-        return submitCreateUserForm(form);
+        if(!hasError){
+            return submitCreateUserForm(form);
+        }
+        return false;
     });
 
     return false;
@@ -1184,6 +1235,7 @@ function showFieldError(field, message) {
     error.textContent = message;
     field.classList.add('is-invalid');
     field.parentNode.appendChild(error);
+    return false;
 }
 
 function clearFieldError(field) {
@@ -1309,3 +1361,12 @@ function uploadnewdesignuser() {
     }
 }
 // upload csv new design js end
+
+function updateUid(){
+    let fname = document.getElementById("editUsergivenName").value;
+    let lname = document.getElementById("editUserSurname").value;
+    document.getElementById("editUseruserid").value=(`${fname}.${lname}`).toLowerCase();
+}
+function capitalizeFirst(el) {
+    el.value = el.value.charAt(0).toUpperCase() + el.value.slice(1);
+}

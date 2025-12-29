@@ -23,3 +23,16 @@
 .login-logo img {
   width: 80%;
 }
+
+.flashmsg{
+  position: relative;
+  border-radius: 5px;
+  padding: 0.3rem 0.5rem;
+  margin-bottom: 10px;
+}
+.flashmsg.alert.alert-error{
+  background: #ffdfdf;
+}
+.flashmsg.alert.alert-success{
+  background: #b6ffda;
+}

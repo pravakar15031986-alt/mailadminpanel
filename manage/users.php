@@ -134,7 +134,7 @@ function  print_quota_form($uid)
     <form id="createUserForm" class="p-3" method="post" enctype="multipart/form-data" onsubmit="return updateUserQuota(this);">
         <input type="hidden" name="uid" value="<?= htmlspecialchars($uid); ?>">
         <div class="mb-3">
-            <label for="quota" class="form-label">Quota</label>
+            <label for="quota" class="form-label">Quota <span class="text-danger">*</span></label>
             <input type="number" class="form-control" name="quota" id="quota" placeholder="New Quota size in GB" />
         </div>
         <button type="submit" class="btn btn-primary">Update</button>
@@ -152,7 +152,7 @@ function  print_alias_form($uid)
     <form id="createUserForm" class="p-3" method="post" enctype="multipart/form-data" onsubmit="return addAliasSubmit(this);">
         <input type="hidden" name="uid" value="<?= htmlspecialchars($uid) ?>">
         <div class="mb-3">
-            <label for="alias" class="form-label">Add New Alias</label>
+            <label for="alias" class="form-label">Add New Alias <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="alias" id="alias" placeholder="Add a new Alias Here." />
         </div>
         <button type="submit" class="btn btn-primary">Add</button>
@@ -257,43 +257,43 @@ function print_invalid_request_error($msg)
 }
 function print_create_form()
 {
-?>
+    ?>
     <form id="createUserForm" onsubmit="return createUserFormSubmit(this);">
         <div class="mb-3">
-            <label for="editUsergivenName" class="form-label">First Name</label>
+            <label for="editUsergivenName" class="form-label">First Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="givenName" id="editUsergivenName"
-                placeholder="Enter first name" />
+                placeholder="Enter first name" onInput="capitalizeFirst(this);updateUid();" />
         </div>
         <div class="mb-3">
-            <label for="editUserSurname" class="form-label">Last Name</label>
-            <input type="text" class="form-control" name="surname" id="editUserSurname" placeholder="Enter last name" />
+            <label for="editUserSurname" class="form-label">Last Name  <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="surname" id="editUserSurname" placeholder="Enter last name" onInput="capitalizeFirst(this);updateUid();" />
         </div>
         <div class="mb-3">
-            <label for="editUserCname" class="form-label">Common Name</label>
+            <label for="editUserCname" class="form-label">Common Name  <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="cname" id="editUserCname" placeholder="Enter full name" />
         </div>
 
         <div class="mb-3">
-            <label for="editUseruserid" class="form-label">User Id (UID)</label>
+            <label for="editUseruserid" class="form-label">User Id (UID)  <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="userid" id="editUseruserid" placeholder="Enter email" />
         </div>
 
         <div class="mb-3">
-            <label for="editUserdesig" class="form-label">Designation</label>
+            <label for="editUserdesig" class="form-label">Designation  <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="desig" id="editUserdesig" placeholder="Enter designation" />
         </div>
 
         <div class="mb-3">
-            <label for="editUserDepartment" class="form-label">Department</label>
+            <label for="editUserDepartment" class="form-label">Department  <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="o" id="editUserDepartment" placeholder="Enter department" />
         </div>
 
         <div class="mb-3">
-            <label for="editUserMobile" class="form-label">Mobile</label>
+            <label for="editUserMobile" class="form-label">Mobile  <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="mnumber" id="editUserMobile" placeholder="Enter mobile number" />
         </div>
         <div class="mb-3">
-            <label for="editUserpassword" class="form-label">password</label>
+            <label for="editUserpassword" class="form-label">password  <span class="text-danger">*</span></label>
             <input type="password" class="form-control" name="password" id="editUserpassword"
                 placeholder="Enter password" />
         </div>
@@ -335,12 +335,12 @@ function print_edit_form($uid)
                     <input type="hidden" name="uid" value="<?= htmlspecialchars($uid) ?>" />
 
                     <div class="mb-3">
-                        <label class="form-label">First Name</label>
+                        <label class="form-label">First Name <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="givenName" id="updateUsergivenName" value="<?= htmlspecialchars($givenName) ?>" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Last Name</label>
+                        <label class="form-label">Last Name <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="surname" id="updateUserSurname" value="<?= htmlspecialchars($sn) ?>" />
                     </div>
 
@@ -350,22 +350,22 @@ function print_edit_form($uid)
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">User ID (UID)</label>
+                        <label class="form-label">User ID (UID) <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="userid" id="updateUserUid" value="<?= htmlspecialchars($uid) ?>" readonly />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Designation</label>
+                        <label class="form-label">Designation <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="desig" id="updateUserDesig" value="<?= htmlspecialchars($title) ?>" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Department</label>
+                        <label class="form-label">Department <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="o" id="updateUserDept" value="<?= htmlspecialchars($dept) ?>" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Mobile</label>
+                        <label class="form-label">Mobile <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="mnumber" id="updateUserMnumber" value="<?= htmlspecialchars($mobile) ?>" />
                     </div>
 
@@ -415,17 +415,17 @@ function print_change_password_form($uid)
             ?>
                 <form id="editUserPasswordForm" onsubmit="updateUserPasswordSubmit(this);">
                     <div class="mb-3">
-                        <label class="form-label">User ID (UID)</label>
+                        <label class="form-label">User ID (UID) <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="userid" value="<?= htmlspecialchars($uid); ?>" readonly />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Password</label>
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
                         <input type="password" class="form-control" name="password" id="new_password" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Repeat Password</label>
+                        <label class="form-label">Repeat Password <span class="text-danger">*</span></label>
                         <input type="password" class="form-control" name="password_confirmation" id="new_password_confirmation" />
                     </div>
                     <button type="submit" class="btn btn-primary savecustbtn">Update</button>
@@ -672,6 +672,184 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         'message' => 'User created successfully'
     ]);
     exit;
+}
+
+function createUserForImport(array $data, $ds = null, $mbox = null, $con = null)
+{
+    global $ldaphost, $ldapadmin_username, $ldapadmin_password, $user_dn, $domain;
+    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password, $disableArchive;
+    global $con; // ensure global DB connection
+
+    // ------------------ VALIDATE DB CONNECTION ------------------
+    if (!$con) {
+        error_log("DB connection not available in createUser()");
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Database connection not available'
+        ]);
+        return;
+    }
+
+    // ------------------ Extract user data ------------------
+    $cn           = $data['cname'] ?? '';
+    $sn           = $data['surname'] ?? '';
+    $uid          = $data['userid'] ?? '';
+    $givenName    = $data['givenName'] ?? '';
+    $title        = $data['desig'] ?? '';
+    $o            = $data['o'] ?? '';
+    $mobile       = $data['mnumber'] ?? '';
+    $userPassword = $data['password'] ?? '';
+    $quota        = 1024000;
+
+    // ------------------ LDAP: Reuse or Create Connection ------------------
+    $localLdap = false;
+    if (!$ds) {
+        $ds = ldap_connect($ldaphost);
+        if (!$ds) {
+            error_log("LDAP: Unable to connect");
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'LDAP connection failed']);
+            return;
+        }
+
+        ldap_set_option($ds, LDAP_OPT_PROTOCOL_VERSION, 3);
+
+        if (!@ldap_bind($ds, $ldapadmin_username, $ldapadmin_password)) {
+            error_log("LDAP: Bind failed");
+            ldap_close($ds);
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'LDAP bind failed']);
+            return;
+        }
+        $localLdap = true;
+    }
+
+    $dn = "uid=$uid,$user_dn";
+    $info = [
+        "cn"            => $cn,
+        "sn"            => $sn,
+        "mail"          => "$uid$domain",
+        "uid"           => $uid,
+        "givenName"     => $givenName,
+        "title"         => $title,
+        "o"             => $o,
+        "userPassword"  => $userPassword,
+        "mobile"        => $mobile,
+        "nsaccountlock" => "false",
+        "objectclass"   => [
+            "top",
+            "person",
+            "organizationalPerson",
+            "inetorgperson",
+            "mailrecipient"
+        ]
+    ];
+
+    if (!@ldap_add($ds, $dn, $info)) {
+        error_log("LDAP: Failed to create user $uid : " . ldap_error($ds));
+        if ($localLdap) ldap_close($ds);
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'LDAP user creation failed']);
+        return;
+    }
+
+    error_log("LDAP: $uid created successfully");
+
+    // ------------------ IMAP: Reuse or Create Connection ------------------
+    if (!function_exists('imap_open')) {
+    error_log("IMAP extension missing on server");
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Mail service not available. Contact administrator.'
+    ]);
+    return;
+    }
+
+    $localImap = false;
+    if (!$mbox) {
+        $mbox = @imap_open(
+        '{' . $imaphost . ':' . $imapport . '}',
+        $cyrusadmin_username,
+        $cyrusadmin_password,
+        OP_HALFOPEN
+    );
+
+
+        if (!$mbox) {
+            error_log("IMAP: Connection failed - " . imap_last_error());
+            if ($localLdap) ldap_close($ds);
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'IMAP connection failed']);
+            return;
+        }
+        $localImap = true;
+    }
+    
+    $imapActions = [
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Drafts$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Sent$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Junk$domain")),
+        imap_createmailbox($mbox, imap_utf7_encode("{.$imaphost}user/$uid/Trash$domain")),
+    ];
+
+    // Only create Archive if enabled in .env
+    if (!$disableArchive) {
+        $imapActions[] = imap_createmailbox( $mbox, imap_utf7_encode("{.$imaphost}user/$uid/Archive$domain") );
+    }
+
+    // Always set quota
+    $imapActions[] = imap_set_quota($mbox, "user/$uid$domain", $quota);
+
+    if (in_array(false, $imapActions, true)) {
+        error_log("IMAP: Mailbox creation failed for $uid");
+        if ($localImap) imap_close($mbox);
+        if ($localLdap) ldap_close($ds);
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Mailbox creation failed']);
+        return;
+    }
+
+    error_log("IMAP: $uid mailbox created successfully");
+
+    // ------------------ DATABASE ENTRY ------------------
+    $userData = [
+        'first_name'      => $givenName,
+        'last_name'       => $sn,
+        'common_name'     => $cn,
+        'designation'     => $title,
+        'department'      => $o,
+        'mobile'          => $mobile,
+        'assigned_quota'  => $quota,
+        'remaining_quota' => $quota,
+        'uid'             => $uid,
+        'status'          => 'active'
+    ];
+
+    $newUserRow = $con->insert('users', $userData);
+
+    if ($newUserRow === 'fail' || !isset($newUserRow['id'])) {
+        error_log("DB: Failed to insert user $uid");
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Database insert failed']);
+        return;
+    }
+
+    error_log("DB: User $uid inserted successfully");
+
+    // ------------------ CLEANUP ------------------
+    if ($localImap) imap_close($mbox);
+    if ($localLdap) ldap_close($ds);
+
+    // ------------------ FINAL RESPONSE ------------------
+    http_response_code(200);
+    echo json_encode([
+        'success' => true,
+        'message' => 'User created successfully'
+    ]);
+    return;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1505,7 +1683,7 @@ function importUsersFromCSV($file)
         $seenUIDs[] = $uid;
 
         ob_start();
-        createUser($userData); // your existing function
+        createUserForImport($userData);
         $output = ob_get_clean();
 
         $results[] = [
@@ -1556,8 +1734,7 @@ function exportUsersFailed($input)
     // Loop through the users and write each row
     $i = 0;
     foreach ($users as $user) {
-        $errors = implode($user['errors'], ' # ');
-
+        $errors = implode(' # ', $user['errors']);
         fputcsv($output, [
             ++$i,
             isset($user['Given_name']) && !empty($user['Given_name']) ? $user['Given_name'] : '',
@@ -1680,7 +1857,7 @@ function fetchAllUsers()
     }, $rows);
 }
 
-/*
+
 function fetchallUsersBatched()
 {
     global $con, $domain;
@@ -1690,22 +1867,7 @@ function fetchallUsersBatched()
 
     while (true) {
 
-        $sql = "SELECT 
-                    u.common_name, 
-                    u.department, 
-                    u.designation, 
-                    u.mobile, 
-                    u.status,
-                    ua.uid
-                FROM 
-                    users AS u
-                INNER JOIN 
-                    uid_aliases AS ua ON u.id = ua.user_id
-                WHERE 
-                    ua.is_primary = true
-                ORDER BY 
-                    u.id
-                LIMIT {$pageSize} OFFSET {$offset}";
+       $sql = "SELECT u.common_name, u.department, u.designation, u.mobile, u.status, u.uid FROM users AS u ORDER BY u.id LIMIT {$pageSize} OFFSET {$offset}";
 
         $result = $con->get_query($sql);
 
@@ -1720,14 +1882,13 @@ function fetchallUsersBatched()
                 'o'      => $user['department'],
                 'title'  => $user['designation'],
                 'mobile' => $user['mobile'],
-                'locked' => ($user['status'] === 'locked')
+                'locked' => ($user['status'] === 'locked')? "No" : "Yes"
             ];
         }
         $offset += $pageSize;
     }
     return $allUsers;
 }
-*/
 
 // function fetchallUsersBatched()
 // {

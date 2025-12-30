@@ -1435,8 +1435,16 @@ input[type="checkbox"].toggle+label .on {
     margin-bottom: 0px!important;
 }
 
-
-
+.toggle-password {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    font-size: 1.2rem !important;
+    color: #979797;
+}
+.toggle-password:hover {
+    color: #000;
+}
    .alert-box-container {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -1535,6 +1543,12 @@ input[type="checkbox"].toggle+label .on {
         font-size: 0.8rem;
     }
 
+    .cutbgdgp{
+        color: #000;
+    }
+    .cutbgdgp:hover{
+        color: #0028c3;
+    }
     @media screen and (max-width: 650px) {
         .pannelIndicator {
             left: 50%;

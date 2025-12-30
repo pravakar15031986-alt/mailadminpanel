@@ -335,6 +335,8 @@ function changeUserPasswordCaldav($userToChange, $newPassword) {
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 
     // Your fixed Basic Auth credentials (adjust if needed)
     curl_setopt($ch, CURLOPT_USERPWD, 'admin_user_change_password:admin_user_change_password');
@@ -361,5 +363,5 @@ function changeUserPasswordCaldav($userToChange, $newPassword) {
         return ['success' => false, 'message' => 'Invalid JSON response', 'raw' => $response];
     }
 
-    return $decoded;
+    return $response;
 }

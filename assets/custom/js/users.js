@@ -87,9 +87,22 @@ function setupUsersPage() {
         }
     });
 
+
     // $("#editUsergivenName, #editUserSurname").on("input", updateEmail);
 }
 
+
+function togleviewthis(el) {
+    $(el).toggleClass("fa-eye fa-eye-slash");
+
+    let input = $(el).siblings("input");
+
+    if (input.attr("type") === "password") {
+        input.attr("type", "text");
+    } else {
+        input.attr("type", "password");
+    }
+}
 
 function openCreateForm() {
     ajaxRequest('GET', "./manage/users.php?form_name=create", null, (err, res) => {
@@ -531,22 +544,73 @@ function updateUserFormSubmit(form) {
 
     if (!firstName) {
         showFieldError(firstNameField, "First Name is required");
-        setTimeout(() => {
-            clearFieldError(firstNameField);
-        }, 3000);
+        setTimeout(() => clearFieldError(firstNameField), 3000);
         hasError = true;
+    } else {
+        let hasSpace = /\s/.test(firstName);
+        let hasSpecial = /[^A-Za-z0-9]/.test(firstName);
+        let hasNumberInMiddleOrStart = /[0-9].*[A-Za-z]/.test(firstName) || /^[0-9]/.test(firstName);
+        let validPattern = /^[A-Za-z]+[0-9]*$/;
+
+        if (!validPattern.test(firstName)) {
+            if (hasSpace && hasSpecial && hasNumberInMiddleOrStart) {
+                showFieldError(firstNameField, "Only alphabets allowed, numbers allowed only at the end, no spaces or special characters");
+            } else if (hasSpace) {
+                showFieldError(firstNameField, "Spaces are not allowed");
+            } else if (hasSpecial) {
+                showFieldError(firstNameField, "Special characters are not allowed");
+            } else if (hasNumberInMiddleOrStart) {
+                showFieldError(firstNameField, "Numbers are allowed only at the end");
+            } else {
+                showFieldError(firstNameField, "Invalid input");
+            }
+
+            setTimeout(() => clearFieldError(firstNameField), 3000);
+            hasError = true;
+        }
     }
+
+
+
+
 
     if (!surname) {
         showFieldError(surnameField, "Last Name is required");
-        setTimeout(() => {
-            clearFieldError(surnameField);
-        }, 3000);
+        setTimeout(() => clearFieldError(surnameField), 3000);
         hasError = true;
+    } else {
+        let hasSpace = /\s/.test(surname);
+        let hasSpecial = /[^A-Za-z0-9]/.test(surname);
+        let hasNumberInMiddleOrStart = /[0-9].*[A-Za-z]/.test(surname) || /^[0-9]/.test(surname);
+        let validPattern = /^[A-Za-z]+[0-9]*$/;
+
+        if (!validPattern.test(surname)) {
+            if (hasSpace && hasSpecial && hasNumberInMiddleOrStart) {
+                showFieldError(surnameField, "Only alphabets allowed, numbers allowed only at the end, no spaces or special characters");
+            } else if (hasSpace) {
+                showFieldError(surnameField, "Spaces are not allowed");
+            } else if (hasSpecial) {
+                showFieldError(surnameField, "Special characters are not allowed");
+            } else if (hasNumberInMiddleOrStart) {
+                showFieldError(surnameField, "Numbers are allowed only at the end");
+            } else {
+                showFieldError(surnameField, "Invalid input");
+            }
+
+            setTimeout(() => clearFieldError(surnameField), 3000);
+            hasError = true;
+        }
     }
+
 
     if (!commonname) {
         showFieldError(commonnmField, "Common Name is required");
+        setTimeout(() => {
+            clearFieldError(commonnmField);
+        }, 3000);
+        hasError = true;
+    } else if (!/^[A-Za-z\s]+$/.test(commonname)) {
+        showFieldError(commonnmField, "Special characters are not allowed in this field");
         setTimeout(() => {
             clearFieldError(commonnmField);
         }, 3000);
@@ -559,16 +623,42 @@ function updateUserFormSubmit(form) {
             clearFieldError(usderdesigField);
         }, 3000);
         hasError = true;
+
+    } else if (!/^(?!&)(?!.*&$)[A-Za-z.\s]+(?:&[A-Za-z.\s]+)*$/.test(userdesignation)) {
+        showFieldError(
+            usderdesigField,
+            "Only letters, spaces and dot (.) are allowed. & is allowed only in the middle"
+        );
+        setTimeout(() => {
+            clearFieldError(usderdesigField);
+        }, 3000);
+        hasError = true;
     }
+
+
+
     if (!userdepartment) {
         showFieldError(userdepartField, "Department is required");
         setTimeout(() => {
             clearFieldError(userdepartField);
         }, 3000);
         hasError = true;
+    } else if (!/^[A-Za-z\s]+$/.test(userdepartment)) {
+        showFieldError(userdepartField, "Special characters are not allowed in this field");
+        setTimeout(() => {
+            clearFieldError(userdepartField);
+        }, 3000);
+        hasError = true;
     }
+
     if (!usermob) {
         showFieldError(usermobField, "Mobile No. is required");
+        setTimeout(() => {
+            clearFieldError(usermobField);
+        }, 3000);
+        hasError = true;
+    } else if (!/^\d{10}$/.test(usermob)) {
+        showFieldError(usermobField, "Mobile No. must be exactly 10 digits with no letters or special characters");
         setTimeout(() => {
             clearFieldError(usermobField);
         }, 3000);
@@ -576,14 +666,15 @@ function updateUserFormSubmit(form) {
     }
 
     // Username validation
-    const uidRegex = /^[a-z0-9]+(\.[a-z0-9]+)?$/;
+    const uidRegex = /^[a-z]+(\.[a-z]+)?[0-9]*$/;
     if (!uidRegex.test(uid)) {
-        showFieldError(uidField, "Username must contain only lowercase letters, numbers, and a single dot (.) in the middle.");
+        showFieldError(uidField, "Username must start with lowercase letters, may contain one dot in the middle, and numbers are only allowed at the end.");
         setTimeout(() => {
             clearFieldError(uidField);
-        }, 3000);
+        }, 6000);
         return false;
     }
+
 
     if (hasError) {
         return false;
@@ -944,9 +1035,9 @@ function confirmCSV() {
                 let report = data.details.map(u => `<li><strong>${u.uid}</strong>: ${u.result}</li>`).join('');
                 document.getElementById('previewAreasucessdata').innerHTML = `<ul class="p-0">${report}</ul>`;
             } else {
-                $('#msgalerterror').show();
+                // $('#msgalerterror').show();
                 setTimeout(function () {
-                    $('#msgalerterror').fadeOut();
+                    // $('#msgalerterror').fadeOut();
                     setTimeout(function () {
                         document.dispatchEvent(new CustomEvent('refreshTarget', { detail: { target: '#import_users' } }));
                     }, 1000);
@@ -1087,13 +1178,19 @@ function createUserFormSubmit(form) {
             clearFieldError(usderdesigField);
         }, 3000);
         hasError = true;
-    } else if (!/^[A-Za-z\s]+$/.test(userdesignation)) {
-        showFieldError(usderdesigField, "Special characters are not allowed in this field");
+
+    } else if (!/^(?!&)(?!.*&$)[A-Za-z.\s]+(?:&[A-Za-z.\s]+)*$/.test(userdesignation)) {
+        showFieldError(
+            usderdesigField,
+            "Only letters, spaces and dot (.) are allowed. & is allowed only in the middle"
+        );
         setTimeout(() => {
             clearFieldError(usderdesigField);
         }, 3000);
         hasError = true;
     }
+
+
 
     if (!userdepartment) {
         showFieldError(userdepartField, "Department is required");
@@ -1283,6 +1380,16 @@ function uploadnewdesignuser() {
 
     $('#chooseFile').click(function (e) {
         e.preventDefault();
+        document.getElementById('previewArea').innerHTML = "";
+        document.getElementById('confirmButton').style.display = 'none';
+        document.querySelector('.prevartrtxt').style.display = 'none';
+        document.querySelector('.prevartrhdng').style.display = 'none';
+        $('.mycustprogres').hide();
+        $('#progressBar')
+            .css('width', 0 + '%')
+            .attr('aria-valuenow', 0)
+            .text(0 + '%');
+        $('#progressSection').hide();
         fileInput.click();
     });
 

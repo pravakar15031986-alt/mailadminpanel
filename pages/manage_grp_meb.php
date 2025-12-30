@@ -125,7 +125,7 @@ function renderAddToGroupForm(string $groupMail, array $allUsers, array $memberE
 
 <div class="row mb-3">
     <div class="col-6 my-auto">
-        <h4 class="subheading mb-0">Manage Members / <?= htmlspecialchars($uid) ?></h4>
+        <h4 class="subheading mb-0"><a href="dashboard.php#groups" class="cutbgdgp">Group</a> / <?= htmlspecialchars($uid) ?></h4>
     </div>
     <div class="col-6 my-auto text-end">
         <div class="d-flex justify-content-end">

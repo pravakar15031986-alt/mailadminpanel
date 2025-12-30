@@ -42,6 +42,11 @@ if (php_sapi_name() !== 'cli') {
             $uid = isset($_POST['uid']) && !empty($_POST['uid']) ? $_POST['uid'] : '';
             $aliasEmail = isset($_POST['aliasname']) && !empty($_POST['aliasname']) ? $_POST['aliasname'] : '';
             $response = removeUserAliasFullEmail($uid, $aliasEmail);
+            if($response["success"]){
+                $response["db_action"] = removeUserAliasFullEmailFromDB($uid, $aliasEmail);
+            }else{
+                $response["db_action"] = "failed";
+            }
             echo json_encode($response);
             break;
         case 'updateUserQuota':
@@ -135,7 +140,7 @@ function  print_quota_form($uid)
         <input type="hidden" name="uid" value="<?= htmlspecialchars($uid); ?>">
         <div class="mb-3">
             <label for="quota" class="form-label">Quota <span class="text-danger">*</span></label>
-            <input type="number" class="form-control" name="quota" id="quota" placeholder="New Quota size in GB" />
+            <input type="number" min="1" class="form-control" name="quota" id="quota" placeholder="New Quota size in GB" />
         </div>
         <button type="submit" class="btn btn-primary">Update</button>
 
@@ -170,7 +175,7 @@ function  print_alias_form($uid)
         </thead>
         <tbody>
             <?php
-            for ($i = 0; $i < $aliases['count']; $i++) {
+            for ($i = 0; $i < count($aliases); $i++) {
             ?>
                 <tr>
                     <td><?= $i + 1; ?></td>
@@ -294,8 +299,11 @@ function print_create_form()
         </div>
         <div class="mb-3">
             <label for="editUserpassword" class="form-label">password  <span class="text-danger">*</span></label>
-            <input type="password" class="form-control" name="password" id="editUserpassword"
+            <div class="position-relative">
+                <input type="password" class="form-control" name="password" id="editUserpassword"
                 placeholder="Enter password" />
+                <i class="fa fa-eye toggle-password" onclick="togleviewthis(this);"></i>
+            </div>
         </div>
 
         <button type="submit" class="btn btn-primary savecustbtn">Save</button>
@@ -336,12 +344,12 @@ function print_edit_form($uid)
 
                     <div class="mb-3">
                         <label class="form-label">First Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="givenName" id="updateUsergivenName" value="<?= htmlspecialchars($givenName) ?>" />
+                        <input type="text" class="form-control" name="givenName" id="updateUsergivenName" value="<?= htmlspecialchars($givenName) ?>" onInput="capitalizeFirst(this);" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Last Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="surname" id="updateUserSurname" value="<?= htmlspecialchars($sn) ?>" />
+                        <input type="text" class="form-control" name="surname" id="updateUserSurname" value="<?= htmlspecialchars($sn) ?>" onInput="capitalizeFirst(this);" />
                     </div>
 
                     <div class="mb-3">
@@ -426,7 +434,10 @@ function print_change_password_form($uid)
 
                     <div class="mb-3">
                         <label class="form-label">Repeat Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" name="password_confirmation" id="new_password_confirmation" />
+                        <div class="position-relative">
+                            <input type="password" class="form-control" name="password_confirmation" id="new_password_confirmation" />
+                            <i class="fa fa-eye toggle-password" onclick="togleviewthis(this);"></i>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary savecustbtn">Update</button>
                     <button type="button" class="btn btn-primary saveingspinnercustbtn" style="display:none;">Updating...<i class="fa fa-spinner fa-spin"></i></button>
@@ -475,8 +486,8 @@ function updateUserPassword($uid, $newPassword)
     if (@ldap_mod_replace($ds, $dn, $entry)) {
         ldap_close($ds);
         $userToChange = "$uid$domain";
-        changeUserPasswordCaldav($userToChange, $newPassword);
-        return ['success' => true, 'message' => 'Password updated successfully.'];
+        $fromCurl = changeUserPasswordCaldav($userToChange, $newPassword);
+        return ['success' => true, 'message' => 'Password updated successfully.', 'originalResponse' => $fromCurl];
     } else {
         $error = ldap_error($ds);
         ldap_close($ds);
@@ -1937,5 +1948,24 @@ function fetchallUsersBatched()
 //     }
 //     return $allUsers;
 // }
+
+function removeUserAliasFullEmailFromDB($uid, $aliasEmail, $con=null){
+    global $con;
+    $result = $con->get_query("SELECT id, aliases FROM uid_aliases WHERE uid = '{$uid}' LIMIT 1");
+    $fetchedRecord = [];
+    while ($row = $result->fetch_assoc()) {
+        $fetchedRecord["id"] = $row['id'];
+        $fetchedRecord["aliases"] = json_decode($row['aliases'], true);
+    }
+    $fetchedRecord["aliases"] = array_values(array_diff($fetchedRecord["aliases"], [$aliasEmail]));
+    $result = $con->update(
+        'uid_aliases',
+        [
+            'aliases'  => json_encode($fetchedRecord["aliases"])
+        ],
+        "id = {$fetchedRecord["id"]}"
+    );
+    return $result; 
+}
 
 ?>

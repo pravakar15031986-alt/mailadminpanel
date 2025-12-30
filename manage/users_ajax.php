@@ -178,7 +178,7 @@ foreach ($usersFromDb as $user) {
         $cn,
         $uid,
         '<div><small><i class="fa fa-envelope-o"></i> ' . $mail . '</small></div><div><small><i class="fa fa-phone"></i> ' . $mobile . '</small></div>',
-        '<div><small> ' . $title . '</small></div><div><small>' . $o . '</small></div>',
+        '<div><small><i class="fa fa-briefcase"></i> ' . $title . '</small></div><div><small><i class="fa fa-building-o"></i> ' . $o . '</small></div>',
         $aliasesHtml,
         $statusHtml,
         $quotaHtml

@@ -231,7 +231,7 @@ function addMultiUsersToGroup(form){
     formData.append('groupMail', currentGroup);
     formData.append('action', 'add_multiple_users_to_group');
     
-    formsvloaderShow();
+    // formsvloaderShow();
     
     fetch('./manage/groups.php', {
         method: 'POST',
@@ -411,6 +411,8 @@ function uploadnewdesign() {
 
     $('#chooseFile').click(function (e) {
         e.preventDefault();
+        $('.mainfileimprtbtns').hide();
+        $('#progressSection').hide();
         fileInput.click();
     });
 

@@ -609,7 +609,7 @@ function updateUserFormSubmit(form) {
             clearFieldError(commonnmField);
         }, 3000);
         hasError = true;
-    } else if (!/^[A-Za-z\s]+$/.test(commonname)) {
+    } else if (!/^[A-Za-z][A-Za-z0-9\s]*$/.test(commonname)) {
         showFieldError(commonnmField, "Special characters are not allowed in this field");
         setTimeout(() => {
             clearFieldError(commonnmField);
@@ -1164,7 +1164,7 @@ function createUserFormSubmit(form) {
             clearFieldError(commonnmField);
         }, 3000);
         hasError = true;
-    } else if (!/^[A-Za-z\s]+$/.test(commonname)) {
+    } else if (!/^[A-Za-z][A-Za-z0-9\s]*$/.test(commonname)) {
         showFieldError(commonnmField, "Special characters are not allowed in this field");
         setTimeout(() => {
             clearFieldError(commonnmField);

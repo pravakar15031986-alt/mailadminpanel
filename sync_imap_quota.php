@@ -53,16 +53,24 @@ while ($row = $users->fetch_assoc()) {
     $assigned   = $quota['limit'] ?? 0;
     $used       = $quota['usage'] ?? 0;
     $remaining  = ($assigned > 0) ? ($assigned - $used) : 0;
-
-    // Update DB
-    $db->update(
-        "users",
-        [
-            "assigned_quota"  => $assigned,
-            "remaining_quota" => $remaining
-        ],
-        "uid = '" . $db->escape_string($uid) . "'"
-    );
+    if($remaining < 0){
+        error_log("Quota Requires signed int as quota goes -ve for {$uid}. ". json_encode( $quota));
+        $remaining = 0;
+        continue;
+    }
+    try{
+        // Update DB
+        $db->update(
+            "users",
+            [
+                "assigned_quota"  => $assigned,
+                "remaining_quota" => $remaining
+            ],
+            "uid = '" . $db->escape_string($uid) . "'"
+        );
+    }catch(Exception $e){
+        error_log("Failed To Sync Quota for {$uid}. ". json_encode( $quota));
+    }
 
     $status = ($assigned > 0) ? "Updated" : "No Quota";
 

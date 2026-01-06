@@ -235,7 +235,7 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         'department'      => $o,
         'mobile'          => $mobile,
         'assigned_quota'  => $quota,
-        'remaining_quota' => $quota,
+        'used_quota' => 0,
         'uid'             => $uid,
         'status'          => 'active'
     ];

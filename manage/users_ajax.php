@@ -63,7 +63,7 @@ $dataQuery = "
         u.mobile, 
         u.status, 
         u.assigned_quota,
-        u.remaining_quota,
+        (u.assigned_quota - u.used_quota ) as remaining_quota,
         ua.aliases,
         ua.is_primary
     {$baseQuery}
@@ -114,8 +114,9 @@ foreach ($usersFromDb as $user) {
     $locked = ($user['status'] === 'locked');
    // Calculate quota using database values only
     $assignedKB  = (int)$user['assigned_quota'];     // already KB
-    $remainingKB = (int)$user['remaining_quota'];    // already KB
-    $usedKB      = max(0, $assignedKB - $remainingKB);
+    $usedKB  = (int)$user['used_quota'];     // already KB
+    $remainingKB = $assignedKB - $used_quota;    // already KB
+    // $usedKB      = max(0, $assignedKB - $remainingKB);
 
  
 

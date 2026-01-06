@@ -65,7 +65,7 @@ if (!alreadyMigrated($con, 'users')) {
         department VARCHAR(150) NULL,
         mobile VARCHAR(20) NULL,
         assigned_quota BIGINT UNSIGNED DEFAULT 0 COMMENT 'Quota in KB',
-        remaining_quota BIGINT UNSIGNED DEFAULT 0 COMMENT 'Quota in KB',
+        used_quota BIGINT UNSIGNED DEFAULT 0 COMMENT 'Quota used in KB',
         status ENUM('active','locked') DEFAULT 'active',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

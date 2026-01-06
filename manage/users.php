@@ -656,7 +656,7 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
         'department'      => $o,
         'mobile'          => $mobile,
         'assigned_quota'  => $quota,
-        'remaining_quota' => $quota,
+        'used_quota' => 0,
         'uid'             => $uid,
         'status'          => 'active'
     ];
@@ -834,7 +834,7 @@ function createUserForImport(array $data, $ds = null, $mbox = null, $con = null)
         'department'      => $o,
         'mobile'          => $mobile,
         'assigned_quota'  => $quota,
-        'remaining_quota' => $quota,
+        'used_quota' => 0,
         'uid'             => $uid,
         'status'          => 'active'
     ];
@@ -1173,8 +1173,7 @@ if (@imap_set_quota($mbox, $mailbox, $finalQuota)) {
 
         // Update assigned_quota in users table
         $updateData = [
-    'assigned_quota'  => $finalQuota,
-    'remaining_quota' => $finalQuota  // or calculate remaining if needed
+         'assigned_quota'  => $finalQuota,
         ];
 
         // Use the `update` method

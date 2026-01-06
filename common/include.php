@@ -365,3 +365,17 @@ function changeUserPasswordCaldav($userToChange, $newPassword) {
 
     return $response;
 }
+
+// Initialize logger function
+function custom_log_message($message, $level = "INFO") {
+    define("LOG_DIR", __DIR__ . "/../logs/");
+    if (!file_exists(LOG_DIR)) {
+        mkdir(LOG_DIR, 0777, true);
+    }
+    $LOG_FILE = LOG_DIR."log_" . date("Y-m-d") . ".log";
+    $timestamp = date("Y-m-d H:i:s");
+    $log_entry = "[{$timestamp}] [{$level}] {$message}\n";
+    
+    $log_entry;
+    file_put_contents($LOG_FILE, $log_entry, FILE_APPEND);
+}

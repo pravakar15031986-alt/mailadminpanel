@@ -100,7 +100,12 @@ $cyrusadmin_password = getEnvValue('CYRUSADMIN_PASSWORD', "cntx@123");
 $disableArchive      = (bool)getEnvValue("CREATE_ARCHIVE", "0");
 $BASE_PATH      = getEnvValue("APPLICATION_PATH", "/");
 
-function getMailboxQuota($userId) {
+
+function kbtomb($kb) {
+    if ($kb <= 0) return "0 MB";
+    return round($kb / 1024, 2) . " MB";
+}
+function getMailboxQuota($userId, $kbtomb= 3) {
     // Access global variables
     global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password, $domain;
 
@@ -124,7 +129,12 @@ function getMailboxQuota($userId) {
 
     $usedKB = $quota['usage'];
     $limitKB = $quota['limit'];
-
+    if($kbtomb == 1){
+        return $quota;
+    }
+    if($kbtomb == 2){
+        return kbtomb($usedKB) . " / " . kbtomb($limitKB);
+    }
     return formatSize($usedKB * 1024) . " / " . formatSize($limitKB * 1024);
 }
 

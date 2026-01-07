@@ -63,7 +63,7 @@ $dataQuery = "
         u.mobile, 
         u.status, 
         u.assigned_quota,
-        (CAST(u.assigned_quota AS SIGNED) - CAST(u.used_quota AS SIGNED) ) as remaining_quota,
+        u.used_quota,
         ua.aliases,
         ua.is_primary
     {$baseQuery}
@@ -112,21 +112,7 @@ foreach ($usersFromDb as $user) {
     $o = htmlspecialchars($user['department'] ?: 'Not Available');
     $mobile = htmlspecialchars($user['mobile']);
     $locked = ($user['status'] === 'locked');
-   // Calculate quota using database values only
-    $assignedKB  = (int)$user['assigned_quota'];     // already KB
-    $usedKB  = (int)$user['used_quota'];     // already KB
-    $remainingKB = $assignedKB - $used_quota;    // already KB
-    // $usedKB      = max(0, $assignedKB - $remainingKB);
-
- 
-
-    $quotaValue = formatSizeKB($usedKB) . " / " . formatSizeKB($assignedKB);
-
-
-    // $quotaValue = round($user['assigned_quota'] / (1024 * 1024), 2) . " GB";
-    // $quotaValue = round($user['assigned_quota'] / 1024, 2) . " MB";
-
-
+    $quotaValue =  formatSize($user['used_quota'] * 1024) . " / " . formatSize($user['assigned_quota'] * 1024);
     $aliases = !empty($user['aliases']) ? json_decode($user['aliases'], true) : [];
 
 

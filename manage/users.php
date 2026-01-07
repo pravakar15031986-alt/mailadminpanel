@@ -134,8 +134,19 @@ switch ($formName) {
 }
 function  print_quota_form($uid)
 {
+    global $con;
+
+    $quota = getMailboxQuota($uid, 1);
+
+    if(!empty($quota) && is_array($quota)){
+        $quotaString = formatSize($quota['usage'] * 1024) . " / " . formatSize($quota['limit'] * 1024);
+        $updateData = [ 'assigned_quota'  => $quota['limit'], 'used_quota'  => $quota['usage'] ];
+        $updateStatus = $con->update('users', $updateData, "`uid` = '{$uid}'");
+    }else{
+        $quotaString = formatSize((int)$quota['usage'] * 1024) . " / " . formatSize((int)$quota['limit'] * 1024);
+    }
 ?>
-    <h6><b>Existing Qota: </b> <i><?= (isset($_GET['quota']) && !empty($_GET['quota'])) ? base64_decode($_GET['quota']) : ""; ?></i></h6>
+    <h6><b>Existing Qota: </b> <i><?= $quotaString; ?></i></h6>
     <form id="createUserForm" class="p-3" method="post" enctype="multipart/form-data" onsubmit="return updateUserQuota(this);">
         <input type="hidden" name="uid" value="<?= htmlspecialchars($uid); ?>">
         <div class="mb-3">
@@ -1172,13 +1183,15 @@ if (@imap_set_quota($mbox, $mailbox, $finalQuota)) {
         $userId = $con->result['id'];
 
         // Update assigned_quota in users table
-        $updateData = [
-         'assigned_quota'  => $finalQuota,
-        ];
-
-        // Use the `update` method
-        $updateStatus = $con->update('users', $updateData, "id = {$userId}");
-
+        $updateStatus = true;
+        $quota = imap_get_quota($mbox, $mailbox);
+        if(!empty($quota) && is_array($quota)){
+            $updateData = [
+            'assigned_quota'  => $quota['limit'],
+            'used_quota'  => $quota['usage'],
+            ];
+            $updateStatus = $con->update('users', $updateData, "id = {$userId}");
+        }
 
         if (!$updateStatus) {
             return [

@@ -63,7 +63,7 @@ $dataQuery = "
         u.mobile, 
         u.status, 
         u.assigned_quota,
-        (u.assigned_quota - u.used_quota ) as remaining_quota,
+        (CAST(u.assigned_quota AS SIGNED) - CAST(u.used_quota AS SIGNED) ) as remaining_quota,
         ua.aliases,
         ua.is_primary
     {$baseQuery}

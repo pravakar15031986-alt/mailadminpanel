@@ -24,18 +24,7 @@ if (!ldap_bind($ldap, $ldapadmin_username, $ldapadmin_password)) {
 
 // Fetch important attributes
 $filter = "(objectClass=inetOrgPerson)";
-$attrs  = [
-    "uid",
-    "cn",
-    "sn",
-    "givenName",
-    "mail",
-    "mobile",
-    "telephonenumber",
-    "title",
-    "departmentnumber",
-    "ou"
-];
+$attrs = ['uid', 'mail', 'cn', 'o', 'title', 'mobile', 'nsAccountLock', 'jpegphoto'];
 
 $search  = ldap_search($ldap, $user_dn, $filter, $attrs);
 $entries = ldap_get_entries($ldap, $search);
@@ -52,6 +41,7 @@ echo "
     <th>Mobile</th>
     <th>Designation</th>
     <th>Department</th>
+    <th>Locked</th>
     <th>Status</th>
 </tr>
 </thead><tbody>
@@ -59,14 +49,15 @@ echo "
 
 for ($i = 0; $i < $entries["count"]; $i++) {
 
-    $uid         = $entries[$i]["uid"][0]                  ?? "";
-    $cn          = $entries[$i]["cn"][0]                   ?? "";
-    $sn          = $entries[$i]["sn"][0]                   ?? "";
-    $first_name  = $entries[$i]["givenName"][0]            ?? "";
-    $email       = $entries[$i]["mail"][0]                 ?? "";
-    $mobile      = $entries[$i]["mobile"][0]               ?? ($entries[$i]["telephonenumber"][0] ?? "");
-    $designation = $entries[$i]["title"][0]                ?? "Not Available";
-    $department  = $entries[$i]["departmentnumber"][0]     ?? ($entries[$i]["ou"][0] ?? "Not Available");
+    $uid         = $entries[$i]["uid"][0] ?? "";
+    $cn          = $entries[$i]["cn"][0] ?? "";
+    $sn          = $entries[$i]["sn"][0] ?? "";
+    $first_name  = $entries[$i]["givenName"][0] ?? "";
+    $email       = $entries[$i]["mail"][0] ?? "";
+    $mobile      = $entries[$i]["mobile"][0] ?? ($entries[$i]["telephonenumber"][0] ?? "");
+    $designation = $entries[$i]["title"][0] ?? "Not Available";
+    $department  = $entries[$i]['o'][0] ?? 'Not Available';
+    $locked = (isset($entries[$i]['nsaccountlock'][0]) && $entries[$i]['nsaccountlock'][0] === 'true')?'locked':'active';
 
     if (!$uid) continue;
 
@@ -101,7 +92,8 @@ for ($i = 0; $i < $entries["count"]; $i++) {
                 "last_name"   => $snEsc,
                 "designation" => $desigEsc,
                 "department"  => $deptEsc,
-                "mobile"      => $mobileEsc
+                "mobile"      => $mobileEsc,
+                "status"      => $locked,
             ],
             "uid = '$uidEsc'"
         );
@@ -120,7 +112,8 @@ for ($i = 0; $i < $entries["count"]; $i++) {
                 "last_name"   => $snEsc,
                 "designation" => $desigEsc,
                 "department"  => $deptEsc,
-                "mobile"      => $mobileEsc
+                "mobile"      => $mobileEsc,
+                "status"      => $locked,
             ]
         );
 
@@ -135,6 +128,7 @@ for ($i = 0; $i < $entries["count"]; $i++) {
         <td>$mobile</td>
         <td>$designation</td>
         <td>$department</td>
+        <td>$locked</td>
         <td>$status</td>
     </tr>";
 }

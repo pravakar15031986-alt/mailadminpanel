@@ -20,7 +20,7 @@ function openNav5(btn) {
     console.log("Loaded Application:", obj);
 
     // Correct ID coming from API
-    const appId = obj.id;
+    const appId = obj.application_no;
     console.log("Set application ID =", appId);
 
     // Set the Approve button data-id correctly
@@ -49,8 +49,9 @@ function openNav5(btn) {
     $("#appcnt_mobile").text(obj.mobile);
     $("#appcnt_telno").text(obj.landline);
 
+    let appURL = $("#mySidebars5").data("apiurl");
     // PDF
-    $('#viewpdf').attr('src', `http://192.168.10.178:5003/uploads/${obj.upload_file}`);
+    $('#viewpdf').attr('src', `${appURL}/uploads/${obj.upload_file}`);
 }
 
 function closeNav5() {

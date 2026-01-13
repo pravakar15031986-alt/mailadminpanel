@@ -5,7 +5,6 @@ ini_set('display_errors', 1);
 include_once(__DIR__ ."/include.php");
 $_SESSION["currentPage"] = "Request List";
 ?>
-
 	<div class="row mb-2 mb-xl-3">
 		<div class="col-12 d-none d-sm-block my-auto">
 			<h3><strong>Request</strong> Application</h3>
@@ -127,7 +126,7 @@ $_SESSION["currentPage"] = "Request List";
 
 
 
-<div id="mySidebars5" class="sidebars">
+<div id="mySidebars5" class="sidebars" data-apiurl="<?=getEnvValue('GET_APPLICATIONS_URL');?>">
    <div class="p-3 pb-0">
       <div class="row">
          <div class="col-9 my-auto"><h5 class="card-title mb-0">Application No. <span id="applicationno"></span></h5></div>
@@ -294,7 +293,7 @@ $_SESSION["currentPage"] = "Request List";
 
                 <div class="col-12 pt-3">
                   <div class="d-flex align-items-center justify-content-center gap-2">
-                    <button class="btn btn-primary btn-sm appApproved" id="createMailBtn">
+                    <button class="btn btn-primary btn-sm appApproved" id="createMailBtn" >
                               Create Mail ID
                           </button>
 

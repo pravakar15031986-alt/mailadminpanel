@@ -695,7 +695,7 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
     ]);
     exit;
 }
-
+/*
 function createUserForImport(array $data, $ds = null, $mbox = null, $con = null)
 {
     global $ldaphost, $ldapadmin_username, $ldapadmin_password, $user_dn, $domain;
@@ -872,6 +872,135 @@ function createUserForImport(array $data, $ds = null, $mbox = null, $con = null)
         'message' => 'User created successfully'
     ]);
     return;
+}
+*/
+
+function createUserV2(array $data)
+{
+    global $ldaphost, $ldapadmin_username, $ldapadmin_password, $user_dn, $domain;
+    global $imaphost, $imapport, $cyrusadmin_username, $cyrusadmin_password;
+    global $con;
+    $cn = $data['cname'];
+    $sn = $data['surname'];
+    $uid = $data['userid'];
+    $givenName = $data['givenName'];
+    $title = $data['desig'];
+    $o = $data['o'];
+    $mobile = $data['mnumber'];
+    $userPassword = $data['password'];
+
+    // --- LDAP USER CREATION ---
+    $ds = ldap_connect($ldaphost);
+    if (!$ds) {
+        http_response_code(500);
+        echo "Unable to connect to LDAP server";
+        return;
+    }
+
+    ldap_set_option($ds, LDAP_OPT_PROTOCOL_VERSION, 3);
+    $bind = ldap_bind($ds, $ldapadmin_username, $ldapadmin_password);
+
+    if (!$bind) {
+        http_response_code(403);
+        echo "LDAP bind failed.";
+        ldap_close($ds);
+        return;
+    }
+
+    $info = [
+        "cn" => $cn,
+        "sn" => $sn,
+        "mail" => "$uid$domain",
+        "uid" => $uid,
+        "givenName" => $givenName,
+        "title" => $title,
+        "o" => $o,
+        "userPassword" => $userPassword,
+        "mobile" => $mobile,
+        "nsaccountlock" => "false",
+        "objectclass" => [
+            "top",
+            "person",
+            "organizationalPerson",
+            "inetorgperson",
+            "mailrecipient"
+        ]
+    ];
+
+    $dn = "uid=$uid,$user_dn";
+    $result = ldap_add($ds, $dn, $info);
+
+    ldap_close($ds);
+
+    if (!$result) {
+        http_response_code(500);
+        echo "LDAP: Failed to create user ID\n";
+        return;
+    }
+
+    echo "$uid has been created in LDAP successfully\n";
+
+    // --- IMAP MAILBOX CREATION ---
+    $mailboxName = "user/$uid$domain";
+    $quota = 1024000;
+
+    $mbox = imap_open("{" . $imaphost . ":". $imapport ."}", $cyrusadmin_username, $cyrusadmin_password, OP_HALFOPEN);
+    if (!$mbox) {
+        http_response_code(500);
+        echo "IMAP: Could not connect. " . imap_last_error();
+        return;
+    }
+
+    /*
+        @imap_createmailbox($mbox, imap_utf7_encode("{" . $imaphost . "}user/$uid$domain")) |
+        @imap_createmailbox($mbox, imap_utf7_encode("{" . $imaphost . "}user/$uid$domain")) |
+        @imap_createmailbox($mbox, imap_utf7_encode("{" . $imaphost . "}user/$uid/#addressbooks$domain")) |
+        @imap_createmailbox($mbox, imap_utf7_encode("{" . $imaphost . "}user/$uid/#calendars$domain")) |
+        @imap_set_quota($mbox, "user/$uid$domain", $quota);
+    
+    */
+
+    $success =
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid$domain"))        | 
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid/Drafts$domain")) |
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid/Sent$domain"))   |
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid/Junk$domain"))   |
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid/Trash$domain"))  |
+        @imap_createmailbox($mbox,imap_utf7_encode("{.$imaphost}user/$uid/Archive$domain"))|
+        @imap_set_quota($mbox,"user/$uid$domain", $quota);
+        
+
+    if ($success) {
+        echo "$uid has been created in IMAP successfully\n";
+    } else {
+        echo "IMAP: Could not create mailbox. " . implode("<br>", imap_errors()) . "\n";
+    }
+
+    imap_close($mbox);
+
+    $userData = [
+        'first_name'      => $givenName,
+        'last_name'       => $sn,
+        'common_name'     => $cn,
+        'designation'     => $title,
+        'department'      => $o,
+        'mobile'          => $mobile,
+        'assigned_quota'  => $quota,
+        'used_quota' => 0,
+        'uid'             => $uid,
+        'status'          => 'active'
+    ];
+
+    $newUserRow = $con->insert('users', $userData);
+
+    if ($newUserRow === 'fail' || !isset($newUserRow['id'])) {
+        error_log("DB: Failed to insert user $uid");
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Database insert failed']);
+        return;
+    }
+     echo "$uid has been created in DB successfully\n";
+     return;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1706,7 +1835,7 @@ function importUsersFromCSV($file)
         $seenUIDs[] = $uid;
 
         ob_start();
-        createUserForImport($userData);
+        createUserV2($userData);
         $output = ob_get_clean();
 
         $results[] = [

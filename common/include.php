@@ -99,6 +99,7 @@ $cyrusadmin_username = getEnvValue('CYRUSADMIN_USERNAME', "cyrusadm");
 $cyrusadmin_password = getEnvValue('CYRUSADMIN_PASSWORD', "cntx@123");
 $disableArchive      = (bool)getEnvValue("CREATE_ARCHIVE", "0");
 $BASE_PATH      = getEnvValue("APPLICATION_PATH", "/");
+$ROUNDCUBE_HOST      = getEnvValue("ROUNDCUBE_HOST", null);
 
 
 function kbtomb($kb) {
@@ -327,10 +328,14 @@ function delete_profile_user($key)
 }
 
 function changeUserPasswordCaldav($userToChange, $newPassword) {
+    global $ROUNDCUBE_HOST;
     // Dynamically build URL based on current host and path to API
     // Adjust the path if your script location differs
     $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
     $host = $_SERVER['HTTP_HOST'];
+    if(!empty($ROUNDCUBE_HOST)){
+        $host = $ROUNDCUBE_HOST;
+    }
     $apiPath = '/plugins/password/api.php';  // adjust if your api.php path changes
 
     $url = $protocol . $host . $apiPath;

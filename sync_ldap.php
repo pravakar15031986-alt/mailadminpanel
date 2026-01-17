@@ -146,18 +146,20 @@ for ($i = 0; $i < $entries["count"]; $i++) {
 
         // Add all alternate email addresses
         if (($entries[$i]['mailalternateaddress']['count'] ?? 0) > 0) {
+            $ALIASES = [];
             for ($j = 0; $j < $entries[$i]['mailalternateaddress']['count']; $j++) {
                 $alias = $entries[$i]['mailalternateaddress'][$j];
-                $aliasEsc = $db->escape_string($alias);
+                $ALIASES[] = $db->escape_string($alias);
+            }
                 $db->insert(
                     'uid_aliases',
                     [
                         'user_id' => $user_id,
-                        'uid' => $aliasEsc,
-                        'is_primary' => 0
+                        'uid' => $uidEsc,
+                        'is_primary' => 0,
+                        'aliases' => json_encode($ALIASES)
                     ]
                 );
-            }
             $status .= "<span style='color:#e65100;'> {$entries[$i]['mailalternateaddress']['count']} Aliases Added</span>";
         }
     }

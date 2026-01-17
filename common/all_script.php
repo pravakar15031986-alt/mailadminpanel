@@ -194,16 +194,13 @@ if (!alreadyMigrated($con, 'department_alter_constraints')) {
 
 
         // Unique department name
-        "ALTER TABLE department 
-         ADD UNIQUE KEY department_name (department_name)",
+        "ALTER TABLE department ADD UNIQUE KEY department_name (department_name)",
 
         //  Unique department short name
-        "ALTER TABLE department 
-         ADD UNIQUE KEY department_shortname (department_shortname)",
+        "ALTER TABLE department ADD UNIQUE KEY department_shortname (department_shortname)",
 
         //  One nodal officer → one department
-        "ALTER TABLE department 
-         ADD UNIQUE KEY nodalifficer_id (nodalifficer_id)"
+        "ALTER TABLE department ADD UNIQUE KEY nodalifficer_id (nodalifficer_id)"
     ];
 
     $success = true;

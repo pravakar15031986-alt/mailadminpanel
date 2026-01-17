@@ -15,5 +15,7 @@
             "email": "priyabrata.nath@secuodsoft.com"
         }
     ],
-    "require": {}
+    "require": {
+        "phpmailer/phpmailer": "^7.0"
+    }
 }

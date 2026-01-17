@@ -687,11 +687,15 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
     if ($localImap) imap_close($mbox);
     if ($localLdap) ldap_close($ds);
 
+    // Create Notification
+    $createNotification = createAccountNotifications($cn, "$uid$domain", $mobile);
+
     // ------------------ FINAL RESPONSE ------------------
     http_response_code(200);
     echo json_encode([
         'success' => true,
-        'message' => 'User created successfully'
+        'message' => 'User created successfully',
+        'createNotification' => $createNotification
     ]);
     exit;
 }
@@ -1000,6 +1004,10 @@ function createUserV2(array $data)
         return;
     }
      echo "$uid has been created in DB successfully\n";
+     $createNotification = createAccountNotifications($cn, "$uid$domain", $mobile);
+     if($createNotification){
+        echo "Notification Created.";
+     }
      return;
 }
 
@@ -2107,6 +2115,27 @@ function removeUserAliasFullEmailFromDB($uid, $aliasEmail, $con=null){
         "id = {$fetchedRecord["id"]}"
     );
     return $result; 
+}
+
+function createAccountNotifications( string $name, string $email, string $mobile ): void {
+ global $con;
+    $payload = json_encode([
+        'name' => $name,
+        'email' => $email,
+        'mobile' => $mobile,
+    ]);
+
+    $con->insert('notification_tasks', [
+        'notification_type' => 'SMS',
+        'recipient'         => $mobile,
+        'payload'           => $payload
+    ]);
+
+    $con->insert('notification_tasks', [
+        'notification_type' => 'EMAIL',
+        'recipient'         => $email,
+        'payload'           => $payload
+    ]);
 }
 
 ?>

@@ -24,7 +24,7 @@ if (!ldap_bind($ldap, $ldapadmin_username, $ldapadmin_password)) {
 
 // Fetch important attributes
 $filter = "(objectClass=inetOrgPerson)";
-$attrs = ['uid', 'mail', 'cn', 'o', 'title', 'mobile', 'nsAccountLock', 'jpegphoto'];
+$attrs = ['uid', 'mail', 'cn', 'o', 'title', 'mobile', 'nsAccountLock', 'jpegphoto', 'mailAlternateAddress'];
 
 $search  = ldap_search($ldap, $user_dn, $filter, $attrs);
 $entries = ldap_get_entries($ldap, $search);
@@ -118,6 +118,50 @@ for ($i = 0; $i < $entries["count"]; $i++) {
         );
 
         $status = "<span style='color:#e65100;'>Inserted</span>";
+    }
+
+    if(($entries[$i]['mailalternateaddress']['count'] ?? 0) > 0 /*|| $email */)
+    {
+        // Get the user ID
+        $user_result = $db->get_query("SELECT id FROM users WHERE uid = '$uidEsc' LIMIT 1");
+        $user_data = $user_result->fetch_assoc();
+        $user_id = $user_data['id'];
+
+        // Delete all existing aliases for this user
+        $db->get_query("DELETE FROM uid_aliases WHERE user_id = $user_id");
+
+        /*
+        // Add primary email as alias (if present)
+        if ($email) {
+            $db->insert(
+                'uid_aliases',
+                [
+                    'user_id' => $user_id,
+                    'uid' => $emailEsc,
+                    'is_primary' => true
+                ]
+            );
+        }
+            */
+
+        // Add all alternate email addresses
+        if (($entries[$i]['mailalternateaddress']['count'] ?? 0) > 0) {
+            $ALIASES = [];
+            for ($j = 0; $j < $entries[$i]['mailalternateaddress']['count']; $j++) {
+                $alias = $entries[$i]['mailalternateaddress'][$j];
+                $ALIASES[] = $db->escape_string($alias);
+            }
+                $db->insert(
+                    'uid_aliases',
+                    [
+                        'user_id' => $user_id,
+                        'uid' => $uidEsc,
+                        'is_primary' => 0,
+                        'aliases' => json_encode($ALIASES)
+                    ]
+                );
+            $status .= "<span style='color:#e65100;'> {$entries[$i]['mailalternateaddress']['count']} Aliases Added</span>";
+        }
     }
 
     echo "

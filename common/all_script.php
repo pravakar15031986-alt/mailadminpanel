@@ -12,11 +12,7 @@ $executionStartTime = microtime(true);
 $actions = $_REQUEST['action'] ?? null;
 
 // Create migration_log table if not exists
-$migration_log_sql = "CREATE TABLE IF NOT EXISTS migration_log (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    migration_name VARCHAR(255) UNIQUE,
-    migrated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+$migration_log_sql = " CREATE TABLE IF NOT EXISTS migration_log ( id INT AUTO_INCREMENT PRIMARY KEY, migration_name VARCHAR(255) UNIQUE, migrated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ";
 $con->get_query($migration_log_sql);
 
 $migration_count = 0;
@@ -36,18 +32,12 @@ function alreadyMigrated($con, $migration_name)
 function markMigrated($con, $migration_name)
 {
     global $migration_count;
-
     $data = ['migration_name' => $migration_name];
-    
-    // The insert call is correct, assuming the method itself is secure.
     $success = $con->insert('migration_log', $data);
-
-    // Correctly check for a boolean 'true' instead of the string 'fail'.
     if ($success) {
         $migration_count++;
         return true;
     }
-
     return false;
 }
 /* ---------------- CREATE users TABLE ---------------- */
@@ -191,16 +181,44 @@ if (!alreadyMigrated($con, 'department')) {
 if (!alreadyMigrated($con, 'department_alter_constraints')) {
 
     $sqls = [
-
-
         // Unique department name
         "ALTER TABLE department ADD UNIQUE KEY department_name (department_name)",
-
         //  Unique department short name
         "ALTER TABLE department ADD UNIQUE KEY department_shortname (department_shortname)",
-
         //  One nodal officer → one department
         "ALTER TABLE department ADD UNIQUE KEY nodalifficer_id (nodalifficer_id)"
+    ];
+
+    $success = true;
+    foreach ($sqls as $query) {
+        if (!$con->get_query($query)) {
+            $success = false;
+            break;
+        }
+    }
+    if ($success) {
+        markMigrated($con, 'department_alter_constraints');
+        echo "Department table altered successfully.<br>";
+    } else {
+        echo "Department table alteration failed.<br>";
+    }
+}
+if (!alreadyMigrated($con, 'notification_tasks')) {
+    
+    $sqls = [
+        " CREATE TABLE IF NOT EXISTS notification_tasks ( 
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            notification_type ENUM('SMS','EMAIL') NOT NULL,
+            recipient VARCHAR(255) NOT NULL,
+            payload JSON NULL,
+            status ENUM('PENDING','SENT','FAILED') DEFAULT 'PENDING',
+            retry_count INT DEFAULT 0,
+            last_error TEXT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            sent_at TIMESTAMP NULL,
+            INDEX idx_status (status),
+            INDEX idx_type (notification_type)
+         ) "
     ];
 
     $success = true;
@@ -213,10 +231,10 @@ if (!alreadyMigrated($con, 'department_alter_constraints')) {
     }
 
     if ($success) {
-        markMigrated($con, 'department_alter_constraints');
-        echo "Department table altered successfully.<br>";
+        markMigrated($con, 'notification_tasks');
+        echo "notification_tasks  table Created successfully.<br>";
     } else {
-        echo "Department table alteration failed.<br>";
+        echo "notification_tasks table Creation failed.<br>";
     }
 }
 

@@ -256,12 +256,14 @@ function createUser(array $data, $ds = null, $mbox = null, $con = null)
     if ($localLdap) ldap_close($ds);
 
     /* ------------------ RETURN RESULT ------------------ */
+    $createNotification = createAccountNotifications($cn, "$uid$domain", $mobile);
     return [
     'success'  => true,
     'message'  => 'User created successfully',
     'uid'      => $uid,
     'email'    => $uid . $domain,
-    'password' => $userPassword  
+    'password' => $userPassword,
+    'createNotification' => $createNotification
     ];
 
 }
@@ -314,4 +316,26 @@ function getNextUidByCountFromLdap(string $baseUid, $ds): string
     }
 
     return $baseUid . ($count + 1);
+}
+
+
+function createAccountNotifications( string $name, string $email, string $mobile ): void {
+ global $con;
+    $payload = json_encode([
+        'name' => $name,
+        'email' => $email,
+        'mobile' => $mobile,
+    ]);
+
+    $con->insert('notification_tasks', [
+        'notification_type' => 'SMS',
+        'recipient'         => $mobile,
+        'payload'           => $payload
+    ]);
+
+    $con->insert('notification_tasks', [
+        'notification_type' => 'EMAIL',
+        'recipient'         => $email,
+        'payload'           => $payload
+    ]);
 }

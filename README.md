@@ -1,38 +1,43 @@
 # mail-admin-panel
+0. Project Setup
+   # git clone https://gitlab.secuodsoft.com/root/mail-admin-panel.git
+   # cd mail-admin-panel
+   # git fetch origin pravash-development (stable and latest development Branch)
+   # git checkout pravash-development 
+1. Install composer (Required for PHP Mailer)
 
-1. Install composer (no need now as composer and php faker vendor is removed)
-   #sudo apt install composer -y
-
-   #sudo composer install
+   # sudo composer install
 
 2. Check your php version (php -v) and accordingly install php-ldap and php-imap  and restart the service 
-   #sudo apt install php8.1-ldap -y
-   #sudo systemctl restart php8.1-fpm
-   #sudo apt install php8.1-imap -y
-   #sudo systemctl restart php8.1-fpm
+   # sudo apt install php8.1-ldap -y
+   # sudo systemctl restart php8.1-fpm
+   # sudo apt install php8.1-imap -y
+   # sudo systemctl restart php8.1-fpm
+
+3. Create a DB and it's DBUser using following commands
+   # mysql -u root -p 
+   # > password: USE_ROOT_PASSWORD
+```
+   > CREATE DATABASE admindb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   > CREATE USER 'admindb_user'@'%' IDENTIFIED BY 'cntx@123';
+   > GRANT ALL PRIVILEGES ON admindb.* TO 'admindb_user'@'%';
+   > FLUSH PRIVILEGES;
+```
 
 
-3. update the env file according to your enviroment 
+3. Create the env file by copying the common/env.sample file
+   # cp common/env.sample common/.env
 
-4. See the sample env file (common/env.sample) and accordingly congif the .env file
+4. Update Credentials / Configuration in the .env File 
+   # vi common/.env
+
+5. Migrate the DB Tables
+   # php common/all_script.php
+6. Sync LDAP Users
+   # php sync_ldap.php
+7. Sync IMAP Quota For Users
+   # php sync_imap_quota.php
 
 
-5. then create the database and create the table using this url (base_url/mail-admin-panel/common/all_script.php) or in cli (#php common/all_script.php)
-
-6. if you want to add more table or to alter a table update the all_script.php accordingly 
-
-7. for any error check error log (sudo tail -f /var/log/apache2/error.log) (sudo tail -f /var/log/nginix/error.log) 
-   error are also displyed in logs section refresh to see the latest logs 
-
-8. to see the existing ldap users run #php ../list_ldap_users.php 
-
-(this is in root directory not inside  any folder)
-
-9. to sync the existing users run -> #php ../sync_ldap.php 
-
-(this is in root directory not inside  any folder)
-                            then  -> #php ../sync_imap_quota.php
-
-                            (this is in root directory not inside  any folder)
 
 
